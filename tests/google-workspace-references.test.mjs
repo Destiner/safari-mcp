@@ -2,29 +2,17 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const pluginRoot = new URL(
-  "../plugins/safari-browser-use/",
-  import.meta.url
-);
+const pluginRoot = new URL("../plugins/safari-browser-use/", import.meta.url);
 
 test("routes Google Docs and Sheets tasks to dedicated references", async () => {
   const [skill, docs, sheets] = await Promise.all([
+    readFile(new URL("skills/control-safari/SKILL.md", pluginRoot), "utf8"),
     readFile(
-      new URL("skills/control-safari/SKILL.md", pluginRoot),
+      new URL("skills/control-safari/references/google-docs.md", pluginRoot),
       "utf8"
     ),
     readFile(
-      new URL(
-        "skills/control-safari/references/google-docs.md",
-        pluginRoot
-      ),
-      "utf8"
-    ),
-    readFile(
-      new URL(
-        "skills/control-safari/references/google-sheets.md",
-        pluginRoot
-      ),
+      new URL("skills/control-safari/references/google-sheets.md", pluginRoot),
       "utf8"
     )
   ]);

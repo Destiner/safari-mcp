@@ -1,11 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import {
-  access,
-  mkdtemp,
-  readFile,
-  rm
-} from "node:fs/promises";
+import { access, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,16 +22,12 @@ const cliPath = fileURLToPath(
 );
 
 async function runCli(args, sessionDirectory) {
-  const { stdout } = await execFileAsync(
-    process.execPath,
-    [cliPath, ...args],
-    {
-      env: {
-        ...process.env,
-        SBU_SESSION_DIR: sessionDirectory
-      }
+  const { stdout } = await execFileAsync(process.execPath, [cliPath, ...args], {
+    env: {
+      ...process.env,
+      SBU_SESSION_DIR: sessionDirectory
     }
-  );
+  });
 
   return JSON.parse(stdout);
 }
@@ -63,17 +54,11 @@ test("ships a standalone script-driven Safari skill", async () => {
   await assert.rejects(
     access(new URL("scripts/safari.mjs", standaloneSkillRoot))
   );
-  await access(new URL(
-    "scripts/runtime/safari-repl.jxa.js",
-    standaloneSkillRoot
-  ));
+  await access(
+    new URL("scripts/runtime/safari-repl.jxa.js", standaloneSkillRoot)
+  );
   await assert.rejects(
-    access(
-      new URL(
-        "scripts/runtime/server.jxa.js",
-        standaloneSkillRoot
-      )
-    )
+    access(new URL("scripts/runtime/server.jxa.js", standaloneSkillRoot))
   );
 
   for (const name of [
@@ -96,20 +81,26 @@ test("ships a standalone script-driven Safari skill", async () => {
 });
 
 test("runtime guide distinguishes MCP tools from the standalone REPL", async () => {
-  const documentation = await readFile(new URL(
-    "plugins/safari-browser-use/server/src/documentation.md",
-    repositoryRoot
-  ), "utf8");
+  const documentation = await readFile(
+    new URL(
+      "plugins/safari-browser-use/server/src/documentation.md",
+      repositoryRoot
+    ),
+    "utf8"
+  );
 
   assert.match(documentation, /When connected via MCP/);
   assert.match(documentation, /standalone Skill does not expose these tools/);
   assert.match(documentation, /script-driven REPL/);
   assert.match(documentation, /browser\.release\(\)/);
 
-  const troubleshooting = await readFile(new URL(
-    "plugins/safari-browser-use/server/src/documentation-troubleshooting.md",
-    repositoryRoot
-  ), "utf8");
+  const troubleshooting = await readFile(
+    new URL(
+      "plugins/safari-browser-use/server/src/documentation-troubleshooting.md",
+      repositoryRoot
+    ),
+    "utf8"
+  );
   assert.doesNotMatch(troubleshooting, /\bMCP\b/);
   assert.doesNotMatch(troubleshooting, /`js_reset`/);
 });
@@ -122,10 +113,9 @@ test("standalone CLI keeps REPL state isolated by session", async t => {
 
   t.after(async () => {
     for (const sessionId of sessions) {
-      await runCli(
-        ["stop", "--session", sessionId],
-        sessionDirectory
-      ).catch(() => {});
+      await runCli(["stop", "--session", sessionId], sessionDirectory).catch(
+        () => {}
+      );
     }
     await rm(sessionDirectory, { recursive: true, force: true });
   });
@@ -134,33 +124,42 @@ test("standalone CLI keeps REPL state isolated by session", async t => {
   const second = await runCli(["start"], sessionDirectory);
   sessions.push(first.sessionId, second.sessionId);
 
-  const stored = await runCli([
-    "run",
-    "--session",
-    first.sessionId,
-    "--title",
-    "Store a value",
-    "--code",
-    "var skillValue = 41; skillValue"
-  ], sessionDirectory);
-  const reused = await runCli([
-    "run",
-    "--session",
-    first.sessionId,
-    "--title",
-    "Reuse a value",
-    "--code",
-    "skillValue + 1"
-  ], sessionDirectory);
-  const isolated = await runCli([
-    "run",
-    "--session",
-    second.sessionId,
-    "--title",
-    "Check isolation",
-    "--code",
-    "typeof skillValue"
-  ], sessionDirectory);
+  const stored = await runCli(
+    [
+      "run",
+      "--session",
+      first.sessionId,
+      "--title",
+      "Store a value",
+      "--code",
+      "var skillValue = 41; skillValue"
+    ],
+    sessionDirectory
+  );
+  const reused = await runCli(
+    [
+      "run",
+      "--session",
+      first.sessionId,
+      "--title",
+      "Reuse a value",
+      "--code",
+      "skillValue + 1"
+    ],
+    sessionDirectory
+  );
+  const isolated = await runCli(
+    [
+      "run",
+      "--session",
+      second.sessionId,
+      "--title",
+      "Check isolation",
+      "--code",
+      "typeof skillValue"
+    ],
+    sessionDirectory
+  );
 
   assert.equal(stored.value, 41);
   assert.equal(reused.value, 42);
@@ -175,24 +174,24 @@ test("standalone CLI writes image results to a local file", async t => {
 
   t.after(async () => {
     if (sessionId) {
-      await runCli(
-        ["stop", "--session", sessionId],
-        sessionDirectory
-      ).catch(() => {});
+      await runCli(["stop", "--session", sessionId], sessionDirectory).catch(
+        () => {}
+      );
     }
     await rm(sessionDirectory, { recursive: true, force: true });
   });
 
   const started = await runCli(["start"], sessionDirectory);
   sessionId = started.sessionId;
-  const result = await runCli([
-    "run",
-    "--session",
-    sessionId,
-    "--title",
-    "Return an image",
-    "--code",
-    `({
+  const result = await runCli(
+    [
+      "run",
+      "--session",
+      sessionId,
+      "--title",
+      "Return an image",
+      "--code",
+      `({
       __sbuImage: {
         base64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
         mimeType: "image/png",
@@ -200,7 +199,9 @@ test("standalone CLI writes image results to a local file", async t => {
         height: 1
       }
     })`
-  ], sessionDirectory);
+    ],
+    sessionDirectory
+  );
 
   assert.equal(result.images.length, 1);
   await access(result.images[0]);

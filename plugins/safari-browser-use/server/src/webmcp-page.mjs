@@ -6,12 +6,7 @@
 // runs in a fresh closure. The fetch/XHR patch is installed once per
 // document and re-installed by the session after navigation.
 
-export function runWebmcpPageOperation(
-  document,
-  window,
-  method,
-  params = {}
-) {
+export function runWebmcpPageOperation(document, window, method, params = {}) {
   const stateKey = "__safari_browser_use_webmcp_state__";
   const capturesKey = "__safari_browser_use_webmcp_captures__";
   const callsKey = "__safari_browser_use_webmcp_calls__";
@@ -22,11 +17,39 @@ export function runWebmcpPageOperation(
   const maxSpillBytes = 512 * 1024;
   const maxBufferedCaptures = 400;
   const staticExtensions = new Set([
-    "js", "mjs", "cjs", "css", "map",
-    "png", "jpg", "jpeg", "gif", "svg", "webp", "avif", "ico", "bmp",
-    "woff", "woff2", "ttf", "otf", "eot",
-    "mp3", "mp4", "webm", "ogg", "wav", "m3u8", "ts",
-    "pdf", "zip", "wasm", "html", "htm", "xml", "txt"
+    "js",
+    "mjs",
+    "cjs",
+    "css",
+    "map",
+    "png",
+    "jpg",
+    "jpeg",
+    "gif",
+    "svg",
+    "webp",
+    "avif",
+    "ico",
+    "bmp",
+    "woff",
+    "woff2",
+    "ttf",
+    "otf",
+    "eot",
+    "mp3",
+    "mp4",
+    "webm",
+    "ogg",
+    "wav",
+    "m3u8",
+    "ts",
+    "pdf",
+    "zip",
+    "wasm",
+    "html",
+    "htm",
+    "xml",
+    "txt"
   ]);
   function isJsonish(contentType) {
     return Boolean(contentType) && /json/i.test(String(contentType));
@@ -58,9 +81,10 @@ export function runWebmcpPageOperation(
     const lastSegment = url.pathname.split("/").pop() || "";
     const dot = lastSegment.lastIndexOf(".");
 
-    if (dot > 0 && staticExtensions.has(
-      lastSegment.slice(dot + 1).toLowerCase()
-    )) {
+    if (
+      dot > 0 &&
+      staticExtensions.has(lastSegment.slice(dot + 1).toLowerCase())
+    ) {
       return false;
     }
 
@@ -82,8 +106,7 @@ export function runWebmcpPageOperation(
     }
 
     return (
-      capture.requestBody !== undefined &&
-      isJsonish(capture.requestContentType)
+      capture.requestBody !== undefined && isJsonish(capture.requestContentType)
     );
   }
 
@@ -134,7 +157,8 @@ export function runWebmcpPageOperation(
 
         if (
           !includeBeforeArm &&
-          entry.startTime + (window.performance.timeOrigin || 0) < state.installedAt
+          entry.startTime + (window.performance.timeOrigin || 0) <
+            state.installedAt
         ) {
           continue;
         }
@@ -189,11 +213,12 @@ export function runWebmcpPageOperation(
     state.probed ??= [];
     const probed = new Set(state.probed);
     const sameSiteOnly = params.thirdParty !== true;
-    const observedCrossSiteJsonOnly =
-      params.observedCrossSiteJsonOnly === true;
+    const observedCrossSiteJsonOnly = params.observedCrossSiteJsonOnly === true;
     const siteSuffix = String(params.site || "").toLowerCase();
     const isFirstParty = hostname =>
-      !siteSuffix || hostname === siteSuffix || hostname.endsWith("." + siteSuffix);
+      !siteSuffix ||
+      hostname === siteSuffix ||
+      hostname.endsWith("." + siteSuffix);
     // Asset hosts and asset-like paths are never APIs; skip them so probing
     // does not spend requests on fonts, images, and bundles.
     const probeSkipHostRe =
@@ -204,7 +229,11 @@ export function runWebmcpPageOperation(
     const toEntry = url => {
       try {
         const parsed = new URL(String(url), window.location.href);
-        return { key: parsed.origin + parsed.pathname, url: parsed.href, parsed };
+        return {
+          key: parsed.origin + parsed.pathname,
+          url: parsed.href,
+          parsed
+        };
       } catch (error) {
         return null;
       }
@@ -214,30 +243,39 @@ export function runWebmcpPageOperation(
       .filter(Boolean);
     const discovered = explicit
       ? explicit.map(toEntry).filter(Boolean)
-      : unseenEntries({ includeBeforeArm: true, limit: Number(params.limit) || 30 })
-          .map(entry => ({ ...entry, parsed: new URL(entry.url) }));
+      : unseenEntries({
+          includeBeforeArm: true,
+          limit: Number(params.limit) || 30
+        }).map(entry => ({ ...entry, parsed: new URL(entry.url) }));
     const seenKeys = new Set();
-    const candidates = discovered.concat(extra).filter(entry => {
-      if (seenKeys.has(entry.key)) {
-        return false;
-      }
+    const candidates = discovered
+      .concat(extra)
+      .filter(entry => {
+        if (seenKeys.has(entry.key)) {
+          return false;
+        }
 
-      seenKeys.add(entry.key);
-      return true;
-    }).filter(entry =>
-      !probed.has(entry.key) &&
-      shouldCapturePre("GET", entry.parsed) &&
-      !probeSkipHostRe.test(entry.parsed.hostname) &&
-      !probeSkipPathRe.test(entry.parsed.pathname) &&
-      (
-        !observedCrossSiteJsonOnly ||
-        !isFirstParty(entry.parsed.hostname) &&
-          /\.json$/i.test(entry.parsed.pathname)
-      ) &&
-      (!sameSiteOnly || isFirstParty(entry.parsed.hostname))
-    );
+        seenKeys.add(entry.key);
+        return true;
+      })
+      .filter(
+        entry =>
+          !probed.has(entry.key) &&
+          shouldCapturePre("GET", entry.parsed) &&
+          !probeSkipHostRe.test(entry.parsed.hostname) &&
+          !probeSkipPathRe.test(entry.parsed.pathname) &&
+          (!observedCrossSiteJsonOnly ||
+            (!isFirstParty(entry.parsed.hostname) &&
+              /\.json$/i.test(entry.parsed.pathname))) &&
+          (!sameSiteOnly || isFirstParty(entry.parsed.hostname))
+      );
 
-    const slot = { status: "pending", startedAt: Date.now(), total: candidates.length, results: [] };
+    const slot = {
+      status: "pending",
+      startedAt: Date.now(),
+      total: candidates.length,
+      results: []
+    };
     calls()[token] = slot;
     const fetchImpl = state.nativeFetch || window.fetch;
     const maxBytes = maxResponseBodyBytes;
@@ -257,11 +295,12 @@ export function runWebmcpPageOperation(
       try {
         let credentials = "include";
         let response;
-        const attempt = value => fetchImpl.call(window, entry.url, {
-          method: "GET",
-          credentials: value,
-          headers: { accept: "application/json, text/plain, */*" }
-        });
+        const attempt = value =>
+          fetchImpl.call(window, entry.url, {
+            method: "GET",
+            credentials: value,
+            headers: { accept: "application/json, text/plain, */*" }
+          });
 
         try {
           response = await attempt(credentials);
@@ -276,7 +315,8 @@ export function runWebmcpPageOperation(
         }
 
         result.status = response.status;
-        const responseContentType = response.headers.get("content-type") ?? undefined;
+        const responseContentType =
+          response.headers.get("content-type") ?? undefined;
         result.contentType = responseContentType || null;
         let responseBody;
 
@@ -315,11 +355,13 @@ export function runWebmcpPageOperation(
       const workers = [];
 
       for (let index = 0; index < Math.min(4, queue.length); index++) {
-        workers.push((async () => {
-          while (queue.length > 0) {
-            await probeOne(queue.shift());
-          }
-        })());
+        workers.push(
+          (async () => {
+            while (queue.length > 0) {
+              await probeOne(queue.shift());
+            }
+          })()
+        );
       }
 
       await Promise.all(workers);
@@ -517,7 +559,9 @@ export function runWebmcpPageOperation(
                 init.body.slice(0, maxRequestBodyBytes)
               );
             } else if (isRequest && init?.body == null && !input.bodyUsed) {
-              requestBodyPromise = input.clone().text()
+              requestBodyPromise = input
+                .clone()
+                .text()
                 .then(text => text.slice(0, maxRequestBodyBytes))
                 .catch(() => undefined);
             }
@@ -533,42 +577,49 @@ export function runWebmcpPageOperation(
 
       if (url !== undefined) {
         const capturedUrl = url;
-        responsePromise.then(async response => {
-          try {
-            const responseContentType =
-              response.headers.get("content-type") ?? undefined;
-            let responseBody;
+        responsePromise
+          .then(async response => {
+            try {
+              const responseContentType =
+                response.headers.get("content-type") ?? undefined;
+              let responseBody;
 
-            // Read the body even without a JSON content type so JSON served
-            // as text/plain or without headers can be sniffed.
-            if (
-              response.status >= 200 && response.status < 300 &&
-              response.type !== "opaque"
-            ) {
-              responseBody = (await response.clone().text())
-                .slice(0, maxResponseBodyBytes);
+              // Read the body even without a JSON content type so JSON served
+              // as text/plain or without headers can be sniffed.
+              if (
+                response.status >= 200 &&
+                response.status < 300 &&
+                response.type !== "opaque"
+              ) {
+                responseBody = (await response.clone().text()).slice(
+                  0,
+                  maxResponseBodyBytes
+                );
+              }
+
+              const requestBody = await requestBodyPromise;
+              if (state.stopped) return;
+              push({
+                method: requestMethod,
+                url:
+                  capturedUrl.origin +
+                  capturedUrl.pathname +
+                  capturedUrl.search,
+                requestHeaders,
+                requestBody,
+                requestContentType: requestHeaders["content-type"],
+                status: response.status,
+                responseContentType,
+                responseBody,
+                timestamp: Date.now(),
+                via: "fetch",
+                credentials
+              });
+            } catch (error) {
+              // capture must never break the page
             }
-
-            const requestBody = await requestBodyPromise;
-            if (state.stopped) return;
-            push({
-              method: requestMethod,
-              url: capturedUrl.origin + capturedUrl.pathname +
-                capturedUrl.search,
-              requestHeaders,
-              requestBody,
-              requestContentType: requestHeaders["content-type"],
-              status: response.status,
-              responseContentType,
-              responseBody,
-              timestamp: Date.now(),
-              via: "fetch",
-              credentials
-            });
-          } catch (error) {
-            // capture must never break the page
-          }
-        }).catch(() => {});
+          })
+          .catch(() => {});
       }
 
       return responsePromise;
@@ -652,11 +703,18 @@ export function runWebmcpPageOperation(
               let responseBody;
 
               if (this.responseType === "" || this.responseType === "text") {
-                responseBody = String(this.responseText)
-                  .slice(0, maxResponseBodyBytes);
-              } else if (this.responseType === "json" && this.response != null) {
-                responseBody = JSON.stringify(this.response)
-                  .slice(0, maxResponseBodyBytes);
+                responseBody = String(this.responseText).slice(
+                  0,
+                  maxResponseBodyBytes
+                );
+              } else if (
+                this.responseType === "json" &&
+                this.response != null
+              ) {
+                responseBody = JSON.stringify(this.response).slice(
+                  0,
+                  maxResponseBodyBytes
+                );
                 responseContentType ??= "application/json";
               } else if (
                 this.responseType === "arraybuffer" &&
@@ -664,8 +722,9 @@ export function runWebmcpPageOperation(
                 window.TextDecoder
               ) {
                 const bytes = new Uint8Array(this.response);
-                responseBody = new window.TextDecoder("utf-8", { fatal: false })
-                  .decode(bytes.subarray(0, maxResponseBodyBytes));
+                responseBody = new window.TextDecoder("utf-8", {
+                  fatal: false
+                }).decode(bytes.subarray(0, maxResponseBodyBytes));
               }
 
               push({
@@ -841,7 +900,8 @@ export function runWebmcpPageOperation(
     const counts = { fetch: 0, xhr: 0 };
 
     try {
-      for (const entry of window.performance?.getEntriesByType?.("resource") || []) {
+      for (const entry of window.performance?.getEntriesByType?.("resource") ||
+        []) {
         if (entry.initiatorType === "fetch") {
           counts.fetch += 1;
         } else if (entry.initiatorType === "xmlhttprequest") {
@@ -876,7 +936,12 @@ export function runWebmcpPageOperation(
       installed: Boolean(window[stateKey]),
       pending: buffer().length,
       calls: Object.keys(calls()).length,
-      counters: counters() || { fetchSeen: 0, xhrSeen: 0, filtered: 0, kept: 0 },
+      counters: counters() || {
+        fetchSeen: 0,
+        xhrSeen: 0,
+        filtered: 0,
+        kept: 0
+      },
       dropped: window[stateKey]?.dropped || [],
       unseen: unseenUrls(),
       resources: resourceCounts(),
@@ -889,9 +954,8 @@ export function runWebmcpPageOperation(
   function execute() {
     const request = params.request || {};
     const token = String(params.token || "");
-    const maxBytes = Number(params.maxBytes) > 0
-      ? Number(params.maxBytes)
-      : 1024 * 1024;
+    const maxBytes =
+      Number(params.maxBytes) > 0 ? Number(params.maxBytes) : 1024 * 1024;
 
     if (!token) {
       throw new Error("webmcp_call_token_required");
@@ -921,7 +985,8 @@ export function runWebmcpPageOperation(
     let crossOrigin = false;
 
     try {
-      crossOrigin = new URL(String(request.url), window.location.href).origin !==
+      crossOrigin =
+        new URL(String(request.url), window.location.href).origin !==
         window.location.origin;
     } catch (error) {
       crossOrigin = false;
@@ -937,7 +1002,11 @@ export function runWebmcpPageOperation(
         // A cross-origin replay that carried credentials can be refused by
         // CORS even though the page's own anonymous request succeeded.
         // Retry once without credentials before reporting failure.
-        if (crossOrigin && init.credentials === "include" && !controller?.signal?.aborted) {
+        if (
+          crossOrigin &&
+          init.credentials === "include" &&
+          !controller?.signal?.aborted
+        ) {
           slot.retriedWithoutCredentials = true;
           return attempt({ ...init, credentials: "omit" });
         }
@@ -995,7 +1064,11 @@ export function runWebmcpPageOperation(
         }
       }
 
-      return { token, status: "pending", elapsedMs: Date.now() - slot.startedAt };
+      return {
+        token,
+        status: "pending",
+        elapsedMs: Date.now() - slot.startedAt
+      };
     }
 
     if (params.consume !== false) {
@@ -1010,8 +1083,7 @@ export function runWebmcpPageOperation(
     const token = String(params.token || "");
     const modelContext = document.modelContext;
     const available =
-      Boolean(modelContext) &&
-      typeof modelContext.registerTool === "function";
+      Boolean(modelContext) && typeof modelContext.registerTool === "function";
 
     if (!token) {
       return { available, tools: [] };

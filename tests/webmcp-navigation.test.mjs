@@ -66,11 +66,7 @@ test("navigation inspection arms WebMCP while the replacement document is loadin
     { tabIdentity: identity }
   );
 
-  assert.deepEqual(events, [
-    "inspect:1:2",
-    "auto:1:2:1:2",
-    "ensure:1:2"
-  ]);
+  assert.deepEqual(events, ["inspect:1:2", "auto:1:2:1:2", "ensure:1:2"]);
 });
 
 test("page navigation passes its task identity to early WebMCP recording", async () => {
@@ -82,7 +78,10 @@ test("page navigation passes its task identity to early WebMCP recording", async
   );
   const navigation = template.slice(start, end);
 
-  assert.ok(start >= 0 && end > start, "expected to find page.navigate handler");
+  assert.ok(
+    start >= 0 && end > start,
+    "expected to find page.navigate handler"
+  );
   assert.match(
     navigation,
     /restoreControlForNavigation\([\s\S]*?tabIdentity:\s*params\.tabIdentity/
@@ -95,10 +94,7 @@ test("automatic recording opts task tabs into observed cross-site JSON recovery"
   const end = template.indexOf("  // Probe once per document", start);
   const autoRecord = template.slice(start, end);
   const probeStart = template.indexOf("  function maybeAutoProbe(");
-  const probeEnd = template.indexOf(
-    "  function annotateSnapshot(",
-    probeStart
-  );
+  const probeEnd = template.indexOf("  function annotateSnapshot(", probeStart);
   const autoProbe = template.slice(probeStart, probeEnd);
 
   assert.ok(start >= 0 && end > start, "expected to find maybeAutoRecord");

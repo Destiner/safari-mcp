@@ -49,19 +49,24 @@ test("rejects an editor that redirects outside the requested Google app", async 
   let now = 0;
 
   assert.throws(
-    () => waitForGoogleEditorReady("sheets", {}, {
-      inspect() {
-        return {
-          url: "https://accounts.google.com/signin",
-          editorState: { editorPoint: { x: 1, y: 1 } }
-        };
-      },
-      now() {
-        return now += 100;
-      },
-      sleep() {},
-      timeoutMs: 150
-    }),
+    () =>
+      waitForGoogleEditorReady(
+        "sheets",
+        {},
+        {
+          inspect() {
+            return {
+              url: "https://accounts.google.com/signin",
+              editorState: { editorPoint: { x: 1, y: 1 } }
+            };
+          },
+          now() {
+            return (now += 100);
+          },
+          sleep() {},
+          timeoutMs: 150
+        }
+      ),
     /google_sheets_editor_timeout/
   );
 });
@@ -71,10 +76,9 @@ test("builds a Sheets range URL without duplicating gid parameters", async () =>
 
   assert.equal(
     googleSheetsRangeUrl(
-      [
-        "https://docs.google.com/spreadsheets/d/book/edit",
-        "?gid=0#gid=0"
-      ].join(""),
+      ["https://docs.google.com/spreadsheets/d/book/edit", "?gid=0#gid=0"].join(
+        ""
+      ),
       "B5"
     ),
     [

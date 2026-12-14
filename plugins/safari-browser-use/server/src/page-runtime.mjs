@@ -5,42 +5,27 @@ export function runPageOperation(
   params = {},
   dependencies = {}
 ) {
-  const controlIndicatorAttribute =
-    "data-safari-browser-use-control";
-  const controlCursorAttribute =
-    "data-safari-browser-use-control-cursor";
-  const controlStyleId =
-    "__safari_browser_use_control_style__";
-  const controlTimerKey =
-    "__safari_browser_use_control_timer__";
-  const documentIdKey =
-    "__safari_browser_use_document_id__";
-  const navigationPendingKey =
-    "__safari_browser_use_navigation_pending__";
-  const navigationObserverKey =
-    "__safari_browser_use_navigation_observer__";
-  const highlightAttribute =
-    "data-safari-browser-use-highlight";
-  const highlightStyleId =
-    "__safari_browser_use_highlight_style__";
-  const gestureHighlightAttribute =
-    "data-safari-browser-use-gesture-highlight";
+  const controlIndicatorAttribute = "data-safari-browser-use-control";
+  const controlCursorAttribute = "data-safari-browser-use-control-cursor";
+  const controlStyleId = "__safari_browser_use_control_style__";
+  const controlTimerKey = "__safari_browser_use_control_timer__";
+  const documentIdKey = "__safari_browser_use_document_id__";
+  const navigationPendingKey = "__safari_browser_use_navigation_pending__";
+  const navigationObserverKey = "__safari_browser_use_navigation_observer__";
+  const highlightAttribute = "data-safari-browser-use-highlight";
+  const highlightStyleId = "__safari_browser_use_highlight_style__";
+  const gestureHighlightAttribute = "data-safari-browser-use-gesture-highlight";
   const gestureHighlightStyleId =
     "__safari_browser_use_gesture_highlight_style__";
-  const gesturePathAttribute =
-    "data-safari-browser-use-gesture-path";
-  const gesturePointAttribute =
-    "data-safari-browser-use-gesture-point";
-  const fileUploadSessionKey =
-    "__safari_browser_use_file_upload_session__";
+  const gesturePathAttribute = "data-safari-browser-use-gesture-path";
+  const gesturePointAttribute = "data-safari-browser-use-gesture-point";
+  const fileUploadSessionKey = "__safari_browser_use_file_upload_session__";
 
   function hideControlIndicator() {
     window.clearTimeout(window[controlTimerKey]);
     delete window[controlTimerKey];
 
-    document.querySelector(
-      `[${controlIndicatorAttribute}]`
-    )?.remove();
+    document.querySelector(`[${controlIndicatorAttribute}]`)?.remove();
     document.getElementById(controlStyleId)?.remove();
 
     return { visible: false };
@@ -126,8 +111,7 @@ export function runPageOperation(
       width: "28px",
       height: "36px",
       pointerEvents: "none",
-      backgroundImage:
-        `url("data:image/svg+xml,${encodeURIComponent(cursorSvg)}")`,
+      backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(cursorSvg)}")`,
       backgroundRepeat: "no-repeat",
       backgroundSize: "contain",
       filter: "drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55))"
@@ -144,9 +128,7 @@ export function runPageOperation(
   }
 
   function setControlPassthrough(options) {
-    const indicator = document.querySelector(
-      `[${controlIndicatorAttribute}]`
-    );
+    const indicator = document.querySelector(`[${controlIndicatorAttribute}]`);
     const passthrough = options.enabled === true;
 
     if (!indicator) {
@@ -161,8 +143,7 @@ export function runPageOperation(
   function controlLeaseMs(options) {
     const requestedLeaseMs = Number(options.leaseMs);
 
-    return Number.isFinite(requestedLeaseMs) &&
-      requestedLeaseMs > 0
+    return Number.isFinite(requestedLeaseMs) && requestedLeaseMs > 0
       ? Math.min(requestedLeaseMs, 300_000)
       : 60_000;
   }
@@ -198,8 +179,7 @@ export function runPageOperation(
     const anchor = element.closest?.("a[href]");
 
     if (anchor) {
-      const target =
-        (anchor.getAttribute("target") || "_self").toLowerCase();
+      const target = (anchor.getAttribute("target") || "_self").toLowerCase();
       let destination;
 
       try {
@@ -233,14 +213,10 @@ export function runPageOperation(
       const withoutHash = value =>
         `${value.origin}${value.pathname}${value.search}`;
 
-      return (
-        (destination.protocol === "http:" ||
-          destination.protocol === "https:") &&
-        (
-          destination.href === current.href ||
-          withoutHash(destination) !== withoutHash(current)
-        )
-      )
+      return (destination.protocol === "http:" ||
+        destination.protocol === "https:") &&
+        (destination.href === current.href ||
+          withoutHash(destination) !== withoutHash(current))
         ? { kind: "same-tab", url: destination.href }
         : null;
     }
@@ -251,21 +227,18 @@ export function runPageOperation(
       return null;
     }
 
-    const target =
-      (
-        element.getAttribute("formtarget") ||
-        form.getAttribute("target") ||
-        "_self"
-      ).toLowerCase();
+    const target = (
+      element.getAttribute("formtarget") ||
+      form.getAttribute("target") ||
+      "_self"
+    ).toLowerCase();
     const tagName = element.tagName.toLowerCase();
     const type = (
-      element.getAttribute("type") ||
-      (tagName === "button" ? "submit" : "")
+      element.getAttribute("type") || (tagName === "button" ? "submit" : "")
     ).toLowerCase();
     const submitsForm =
-      tagName === "button" && type === "submit" ||
-      tagName === "input" &&
-        (type === "submit" || type === "image");
+      (tagName === "button" && type === "submit") ||
+      (tagName === "input" && (type === "submit" || type === "image"));
 
     if (!submitsForm) {
       return null;
@@ -284,9 +257,7 @@ export function runPageOperation(
     }
 
     return {
-      kind: target === "_self" || target === ""
-        ? "same-tab"
-        : "new-tab",
+      kind: target === "_self" || target === "" ? "same-tab" : "new-tab",
       url: destination
     };
   }
@@ -297,11 +268,7 @@ export function runPageOperation(
     let captured = null;
 
     function capture(anchor) {
-      if (
-        captured ||
-        !anchor ||
-        !anchor.hasAttribute?.("download")
-      ) {
+      if (captured || !anchor || !anchor.hasAttribute?.("download")) {
         return;
       }
 
@@ -356,11 +323,7 @@ export function runPageOperation(
   }
 
   function moveControlCursorTo(point, options = {}) {
-    if (
-      !point ||
-      !Number.isFinite(point.x) ||
-      !Number.isFinite(point.y)
-    ) {
+    if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) {
       return { moved: false };
     }
 
@@ -382,20 +345,15 @@ export function runPageOperation(
     cursor.style.top = "0";
     cursor.style.transition = prefersReducedMotion()
       ? "none"
-      : `transform ${glideMs}ms ` +
-        "cubic-bezier(0.22, 1, 0.36, 1)";
-    cursor.style.transform =
-      `translate3d(${point.x - 3}px, ${point.y - 2}px, 0px)`;
+      : `transform ${glideMs}ms ` + "cubic-bezier(0.22, 1, 0.36, 1)";
+    cursor.style.transform = `translate3d(${point.x - 3}px, ${point.y - 2}px, 0px)`;
     cursor.style.willChange = "transform";
 
     return { moved: true, x: point.x, y: point.y };
   }
 
   function pointerablePoint(element) {
-    if (
-      !element ||
-      typeof element.getBoundingClientRect !== "function"
-    ) {
+    if (!element || typeof element.getBoundingClientRect !== "function") {
       return null;
     }
 
@@ -609,8 +567,7 @@ export function runPageOperation(
           borderTop: "3px solid rgba(255, 148, 0, 0.95)",
           boxShadow: "0 0 14px 4px rgba(255, 120, 0, 0.68)",
           transformOrigin: "0 50%",
-          transform:
-            `rotate(${Math.atan2(deltaY, deltaX) * 180 / Math.PI}deg)`
+          transform: `rotate(${(Math.atan2(deltaY, deltaX) * 180) / Math.PI}deg)`
         });
         glow.append(path);
 
@@ -628,9 +585,10 @@ export function runPageOperation(
             height: "18px",
             borderRadius: "50%",
             border: "3px solid rgba(255, 148, 0, 0.98)",
-            backgroundColor: name === "end"
-              ? "rgba(255, 132, 0, 0.82)"
-              : "rgba(255, 245, 210, 0.94)",
+            backgroundColor:
+              name === "end"
+                ? "rgba(255, 132, 0, 0.82)"
+                : "rgba(255, 245, 210, 0.94)",
             boxShadow: "0 0 16px 5px rgba(255, 120, 0, 0.68)"
           });
           glow.append(point);
@@ -683,18 +641,13 @@ export function runPageOperation(
     }
 
     if (tagName === "input") {
-      const type =
-        (element.getAttribute("type") ?? "text").toLowerCase();
+      const type = (element.getAttribute("type") ?? "text").toLowerCase();
 
       if (type === "checkbox" || type === "radio") {
         return type;
       }
 
-      if (
-        type === "button" ||
-        type === "submit" ||
-        type === "reset"
-      ) {
+      if (type === "button" || type === "submit" || type === "reset") {
         return "button";
       }
 
@@ -707,9 +660,7 @@ export function runPageOperation(
   }
 
   function accessibleName(element) {
-    const ariaLabel = normalizeText(
-      element.getAttribute("aria-label")
-    );
+    const ariaLabel = normalizeText(element.getAttribute("aria-label"));
 
     if (ariaLabel) {
       return ariaLabel;
@@ -780,8 +731,7 @@ export function runPageOperation(
     }
 
     const style = window.getComputedStyle(element);
-    return style.display !== "none" &&
-      style.visibility !== "hidden";
+    return style.display !== "none" && style.visibility !== "hidden";
   }
 
   function matchesText(actual, expected, exact) {
@@ -802,9 +752,7 @@ export function runPageOperation(
 
     for (const step of steps) {
       if (step.type === "index") {
-        const index = step.index < 0
-          ? roots.length + step.index
-          : step.index;
+        const index = step.index < 0 ? roots.length + step.index : step.index;
         roots = roots[index] ? [roots[index]] : [];
         continue;
       }
@@ -818,38 +766,31 @@ export function runPageOperation(
           ]);
           break;
         case "role":
-          roots = candidates.filter(element =>
-            (element.getAttribute("role") || implicitRole(element)) ===
-              step.role &&
-            (
-              step.name === undefined ||
-              matchesText(
-                accessibleName(element),
-                step.name,
-                step.exact
-              )
-            )
+          roots = candidates.filter(
+            element =>
+              (element.getAttribute("role") || implicitRole(element)) ===
+                step.role &&
+              (step.name === undefined ||
+                matchesText(accessibleName(element), step.name, step.exact))
           );
           break;
         case "text": {
           const matches = candidates.filter(element =>
             matchesText(element.textContent, step.text, step.exact)
           );
-          roots = matches.filter(element =>
-            ![...element.children].some(child =>
-              matchesText(child.textContent, step.text, step.exact)
-            )
+          roots = matches.filter(
+            element =>
+              ![...element.children].some(child =>
+                matchesText(child.textContent, step.text, step.exact)
+              )
           );
           break;
         }
         case "label":
-          roots = candidates.filter(element =>
-            "labels" in element &&
-            matchesText(
-              accessibleName(element),
-              step.text,
-              step.exact
-            )
+          roots = candidates.filter(
+            element =>
+              "labels" in element &&
+              matchesText(accessibleName(element), step.text, step.exact)
           );
           break;
         case "placeholder":
@@ -862,14 +803,12 @@ export function runPageOperation(
           );
           break;
         case "testId":
-          roots = candidates.filter(element =>
-            element.getAttribute("data-testid") === step.testId
+          roots = candidates.filter(
+            element => element.getAttribute("data-testid") === step.testId
           );
           break;
         default:
-          throw new Error(
-            `unsupported_locator_step: ${step.type}`
-          );
+          throw new Error(`unsupported_locator_step: ${step.type}`);
       }
     }
 
@@ -882,7 +821,7 @@ export function runPageOperation(
     if (matches.length !== 1) {
       throw new Error(
         `strict mode violation: locator resolved to ` +
-        `${matches.length} elements`
+          `${matches.length} elements`
       );
     }
 
@@ -890,21 +829,19 @@ export function runPageOperation(
   }
 
   function isContentEditable(element) {
-    return element.getAttribute("contenteditable") === "true" ||
-      element.isContentEditable === true;
+    return (
+      element.getAttribute("contenteditable") === "true" ||
+      element.isContentEditable === true
+    );
   }
 
   function fillContentEditable(element, value) {
     const text = String(value);
 
     element.focus?.();
-    element.dispatchEvent(
-      new window.Event("beforeinput", { bubbles: true })
-    );
+    element.dispatchEvent(new window.Event("beforeinput", { bubbles: true }));
     element.textContent = text;
-    element.dispatchEvent(
-      new window.Event("input", { bubbles: true })
-    );
+    element.dispatchEvent(new window.Event("input", { bubbles: true }));
   }
 
   function setNativeControlValue(element, value) {
@@ -932,20 +869,13 @@ export function runPageOperation(
     }
 
     setNativeControlValue(element, value);
-    element.dispatchEvent(
-      new window.Event("input", { bubbles: true })
-    );
-    element.dispatchEvent(
-      new window.Event("change", { bubbles: true })
-    );
+    element.dispatchEvent(new window.Event("input", { bubbles: true }));
+    element.dispatchEvent(new window.Event("change", { bubbles: true }));
   }
 
   function appendToElement(element, value) {
     if (isContentEditable(element)) {
-      fillContentEditable(
-        element,
-        `${element.textContent ?? ""}${value}`
-      );
+      fillContentEditable(element, `${element.textContent ?? ""}${value}`);
       return;
     }
 
@@ -986,11 +916,9 @@ export function runPageOperation(
         throw new Error("invalid_file_spec");
       }
 
-      const file = new window.File(
-        [decodeBase64(spec.base64)],
-        spec.name,
-        { type: spec.mimeType || "application/octet-stream" }
-      );
+      const file = new window.File([decodeBase64(spec.base64)], spec.name, {
+        type: spec.mimeType || "application/octet-stream"
+      });
       dataTransfer.items.add(file);
       meta.push({ name: file.name, size: file.size, type: file.type });
     }
@@ -1013,12 +941,8 @@ export function runPageOperation(
     }
 
     input.files = transfer.dataTransfer.files;
-    input.dispatchEvent(
-      new window.Event("input", { bubbles: true })
-    );
-    input.dispatchEvent(
-      new window.Event("change", { bubbles: true })
-    );
+    input.dispatchEvent(new window.Event("input", { bubbles: true }));
+    input.dispatchEvent(new window.Event("change", { bubbles: true }));
 
     return {
       status: "uploaded",
@@ -1044,11 +968,7 @@ export function runPageOperation(
 
     session.cleaned = true;
     window.clearTimeout(session.timer);
-    window.removeEventListener(
-      "click",
-      session.captureClick,
-      true
-    );
+    window.removeEventListener("click", session.captureClick, true);
 
     const prototype = window.HTMLInputElement?.prototype;
 
@@ -1078,11 +998,7 @@ export function runPageOperation(
     }
 
     try {
-      const result = assignFilesToInput(
-        input,
-        session.transfer,
-        via
-      );
+      const result = assignFilesToInput(input, session.transfer, via);
       session.status = result.status;
       session.via = result.via;
     } catch (error) {
@@ -1128,9 +1044,10 @@ export function runPageOperation(
     session.originalShowPicker = prototype.showPicker;
     session.originalOpenPicker = window.showOpenFilePicker;
     session.captureClick = event => {
-      const path = typeof event.composedPath === "function"
-        ? event.composedPath()
-        : [event.target];
+      const path =
+        typeof event.composedPath === "function"
+          ? event.composedPath()
+          : [event.target];
       const input = path.find(isFileInput);
 
       if (!input || session.status !== "pending") {
@@ -1188,10 +1105,7 @@ export function runPageOperation(
     }
 
     const timeoutMs = Math.min(
-      Math.max(
-        Number(options?.timeoutMs) || (trigger ? 3000 : 30000),
-        100
-      ),
+      Math.max(Number(options?.timeoutMs) || (trigger ? 3000 : 30000), 100),
       60000
     );
     session.timer = window.setTimeout(() => {
@@ -1259,9 +1173,8 @@ export function runPageOperation(
 
     const sourceWidth = Number(element.width) || 0;
     const sourceHeight = Number(element.height) || 0;
-    const maxSize = Number(options.maxSize) > 0
-      ? Number(options.maxSize)
-      : 1280;
+    const maxSize =
+      Number(options.maxSize) > 0 ? Number(options.maxSize) : 1280;
     const longestEdge = Math.max(sourceWidth, sourceHeight) || 1;
 
     let outputWidth = sourceWidth;
@@ -1302,9 +1215,8 @@ export function runPageOperation(
     try {
       const sampleMax = 96;
       const sampleLongest = Math.max(outputWidth, outputHeight) || 1;
-      const sampleScale = sampleLongest > sampleMax
-        ? sampleMax / sampleLongest
-        : 1;
+      const sampleScale =
+        sampleLongest > sampleMax ? sampleMax / sampleLongest : 1;
       const sampleWidth = Math.max(1, Math.round(outputWidth * sampleScale));
       const sampleHeight = Math.max(1, Math.round(outputHeight * sampleScale));
 
@@ -1320,12 +1232,7 @@ export function runPageOperation(
 
       context.drawImage(exportCanvas, 0, 0, sampleWidth, sampleHeight);
 
-      const pixels = context.getImageData(
-        0,
-        0,
-        sampleWidth,
-        sampleHeight
-      ).data;
+      const pixels = context.getImageData(0, 0, sampleWidth, sampleHeight).data;
 
       blank = true;
 
@@ -1454,9 +1361,7 @@ export function runPageOperation(
 
     return {
       type,
-      target: target && target.tagName
-        ? target.tagName.toLowerCase()
-        : null,
+      target: target && target.tagName ? target.tagName.toLowerCase() : null,
       x,
       y
     };
@@ -1468,15 +1373,15 @@ export function runPageOperation(
     if (params.locator) {
       root = oneLocatorElement(params.locator);
     } else if (params.root !== undefined) {
-      root = oneLocatorElement([{
-        type: "css",
-        selector: String(params.root)
-      }]);
+      root = oneLocatorElement([
+        {
+          type: "css",
+          selector: String(params.root)
+        }
+      ]);
     }
 
-    return dependencies.ariaSnapshot(
-      root
-    );
+    return dependencies.ariaSnapshot(root);
   }
 
   function matchesState(locator, state) {
@@ -1488,8 +1393,9 @@ export function runPageOperation(
       case "detached":
         return matches.length === 0;
       case "hidden":
-        return matches.length === 0 ||
-          matches.every(element => !isVisible(element));
+        return (
+          matches.length === 0 || matches.every(element => !isVisible(element))
+        );
       case "visible":
         return matches.some(element => isVisible(element));
       default:
@@ -1583,8 +1489,7 @@ export function runPageOperation(
     ]);
     const tabs = [
       ...document.querySelectorAll(
-        ".docs-sheet-tab[data-sheet-id], " +
-        ".docs-sheet-tab[data-id]"
+        ".docs-sheet-tab[data-sheet-id], " + ".docs-sheet-tab[data-id]"
       )
     ];
 
@@ -1600,9 +1505,7 @@ export function runPageOperation(
         const name = tab.querySelector(".docs-sheet-tab-name");
 
         return {
-          name: String(
-            name ? name.textContent : tab.textContent
-          ).trim(),
+          name: String(name ? name.textContent : tab.textContent).trim(),
           gid: String(gid),
           gridId: String(gid)
         };
@@ -1629,9 +1532,9 @@ export function runPageOperation(
 
   if (method === "playwright.pageState") {
     return {
-      controlVisible: Boolean(document.querySelector(
-        `[${controlIndicatorAttribute}]`
-      )),
+      controlVisible: Boolean(
+        document.querySelector(`[${controlIndicatorAttribute}]`)
+      ),
       documentId: pageDocumentId(),
       navigationPending: pageNavigationPending(),
       readyState: document.readyState,
@@ -1652,15 +1555,9 @@ export function runPageOperation(
       innerWidth: Number(window.innerWidth),
       outerHeight: Number(window.outerHeight),
       outerWidth: Number(window.outerWidth),
-      visualOffsetLeft: visualViewport
-        ? Number(visualViewport.offsetLeft)
-        : 0,
-      visualOffsetTop: visualViewport
-        ? Number(visualViewport.offsetTop)
-        : 0,
-      visualScale: visualViewport
-        ? Number(visualViewport.scale)
-        : 1
+      visualOffsetLeft: visualViewport ? Number(visualViewport.offsetLeft) : 0,
+      visualOffsetTop: visualViewport ? Number(visualViewport.offsetTop) : 0,
+      visualScale: visualViewport ? Number(visualViewport.scale) : 1
     };
   }
 
@@ -1689,11 +1586,7 @@ export function runPageOperation(
   }
 
   if (method === "playwright.fileUploadArm") {
-    return armFileUpload(
-      null,
-      params.files,
-      params.options || {}
-    );
+    return armFileUpload(null, params.files, params.options || {});
   }
 
   if (method === "playwright.fileUploadCleanup") {
@@ -1716,8 +1609,7 @@ export function runPageOperation(
     throw new Error(`unsupported_playwright_method: ${method}`);
   }
 
-  const operation =
-    method.slice("playwright.locator.".length);
+  const operation = method.slice("playwright.locator.".length);
 
   if (operation === "matchesState") {
     return matchesState(params.locator, params.state);
@@ -1738,9 +1630,7 @@ export function runPageOperation(
       throw new Error("attribute_name_required");
     }
 
-    return matches.map(element =>
-      element.getAttribute(params.name)
-    );
+    return matches.map(element => element.getAttribute(params.name));
   }
 
   if (operation === "allRecords") {
@@ -1760,8 +1650,8 @@ export function runPageOperation(
 
           return [
             name,
-            [...element.querySelectorAll(field.selector)].map(
-              child => child.getAttribute(field.attribute)
+            [...element.querySelectorAll(field.selector)].map(child =>
+              child.getAttribute(field.attribute)
             )
           ];
         })
@@ -1795,8 +1685,7 @@ export function runPageOperation(
   switch (operation) {
     case "click":
       const transition = navigationTransition(element);
-      const navigationExpected =
-        transition?.kind === "same-tab";
+      const navigationExpected = transition?.kind === "same-tab";
       element.scrollIntoView?.({
         block: "center",
         inline: "center"
@@ -1810,16 +1699,28 @@ export function runPageOperation(
       return {
         clicked: true,
         navigationExpected,
-        ...(observedTransition
-          ? { transition: observedTransition }
-          : {})
+        ...(observedTransition ? { transition: observedTransition } : {})
       };
     case "hover": {
       element.scrollIntoView?.({ block: "center", inline: "nearest" });
       moveControlCursorToElement(element, params);
-      for (const type of ["pointerover", "pointerenter", "mouseover", "mouseenter", "mousemove"]) {
-        const EventClass = type.startsWith("pointer") ? window.PointerEvent : window.MouseEvent;
-        element.dispatchEvent(new EventClass(type, { bubbles: !type.endsWith("enter"), cancelable: true, view: window }));
+      for (const type of [
+        "pointerover",
+        "pointerenter",
+        "mouseover",
+        "mouseenter",
+        "mousemove"
+      ]) {
+        const EventClass = type.startsWith("pointer")
+          ? window.PointerEvent
+          : window.MouseEvent;
+        element.dispatchEvent(
+          new EventClass(type, {
+            bubbles: !type.endsWith("enter"),
+            cancelable: true,
+            view: window
+          })
+        );
       }
       return { hovered: true, trusted: false };
     }
@@ -1833,11 +1734,7 @@ export function runPageOperation(
       );
     }
     case "uploadFiles": {
-      return armFileUpload(
-        element,
-        params.files,
-        params.options || {}
-      );
+      return armFileUpload(element, params.files, params.options || {});
     }
     case "dropFiles": {
       const { dataTransfer, meta } = buildFileTransfer(params.files);
@@ -1897,20 +1794,24 @@ export function runPageOperation(
       if (unsupportedDefaultActionKeys.includes(key)) {
         throw new Error(
           "unsupported_press_default_action: " +
-          `"${key}" cannot be synthesized; use ` +
-          "tab.playwright.scrollBy() or locator.scrollIntoView()"
+            `"${key}" cannot be synthesized; use ` +
+            "tab.playwright.scrollBy() or locator.scrollIntoView()"
         );
       }
 
       element.focus?.();
-      element.dispatchEvent(new window.KeyboardEvent("keydown", {
-        key,
-        bubbles: true
-      }));
-      element.dispatchEvent(new window.KeyboardEvent("keyup", {
-        key,
-        bubbles: true
-      }));
+      element.dispatchEvent(
+        new window.KeyboardEvent("keydown", {
+          key,
+          bubbles: true
+        })
+      );
+      element.dispatchEvent(
+        new window.KeyboardEvent("keyup", {
+          key,
+          bubbles: true
+        })
+      );
       return { pressed: true, trusted: false };
     }
     case "scrollIntoView": {
@@ -1936,12 +1837,8 @@ export function runPageOperation(
         throw new Error("element_not_checkable");
       }
       element.checked = Boolean(params.checked);
-      element.dispatchEvent(
-        new window.Event("input", { bubbles: true })
-      );
-      element.dispatchEvent(
-        new window.Event("change", { bubbles: true })
-      );
+      element.dispatchEvent(new window.Event("input", { bubbles: true }));
+      element.dispatchEvent(new window.Event("change", { bubbles: true }));
       return { checked: element.checked };
     case "selectOption": {
       if (element.tagName.toLowerCase() !== "select") {
@@ -1958,18 +1855,11 @@ export function runPageOperation(
         option.selected = expected.includes(option.value);
       }
 
-      element.dispatchEvent(
-        new window.Event("input", { bubbles: true })
-      );
-      element.dispatchEvent(
-        new window.Event("change", { bubbles: true })
-      );
-      return [...element.selectedOptions]
-        .map(option => option.value);
+      element.dispatchEvent(new window.Event("input", { bubbles: true }));
+      element.dispatchEvent(new window.Event("change", { bubbles: true }));
+      return [...element.selectedOptions].map(option => option.value);
     }
     default:
-      throw new Error(
-        `unsupported_locator_operation: ${operation}`
-      );
+      throw new Error(`unsupported_locator_operation: ${operation}`);
   }
 }

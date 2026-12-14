@@ -185,7 +185,7 @@ test("refuses to close the selected Safari tab", async () => {
 test("browser.tabs.new defaults to a background tab", async () => {
   const template = await readFile(templateUrl, "utf8");
   const body = template.match(
-    /      new: function[^\{]*\{([\s\S]*?)\n      \}\n    \}\)/
+    /      new: function[^{]*\{([\s\S]*?)\n      \}\n    \}\)/
   )?.[1];
 
   assert.ok(body, "expected to find browser.tabs.new");

@@ -5,11 +5,18 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build-plugin.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "lint": "oxlint --max-warnings=0 scripts tests plugins/safari-browser-use/server/src skills/control-safari/scripts/safari-repl.mjs",
+    "lint:fix": "npm run lint -- --fix",
+    "format": "oxfmt --write .oxlintrc.json .oxfmtrc.json package.json scripts tests plugins/safari-browser-use/server/src/*.mjs plugins/safari-browser-use/server/src/jxa-server.template.js skills/control-safari/scripts/safari-repl.mjs",
+    "format:check": "oxfmt --check .oxlintrc.json .oxfmtrc.json package.json scripts tests plugins/safari-browser-use/server/src/*.mjs plugins/safari-browser-use/server/src/jxa-server.template.js skills/control-safari/scripts/safari-repl.mjs",
+    "check": "npm run lint && npm run format:check && npm test && npm run build"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.29.0",
     "esbuild": "0.28.1",
-    "happy-dom": "20.11.1"
+    "happy-dom": "20.11.1",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0"
   }
 }

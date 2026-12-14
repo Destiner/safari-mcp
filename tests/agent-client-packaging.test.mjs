@@ -36,10 +36,12 @@ test("repository root is an Agent Plugins 1.0 package", async () => {
   });
 
   await access(new URL("skills/control-safari/SKILL.md", repositoryRoot));
-  await access(new URL(
-    "skills/control-safari/scripts/runtime/safari-repl.jxa.js",
-    repositoryRoot
-  ));
+  await access(
+    new URL(
+      "skills/control-safari/scripts/runtime/safari-repl.jxa.js",
+      repositoryRoot
+    )
+  );
 });
 
 test("WorkBuddy, CodeBuddy, and Qoder expose native plugin manifests", async () => {
@@ -77,16 +79,21 @@ test("WorkBuddy, CodeBuddy, and Qoder marketplaces publish only the root package
 
     assert.equal(marketplace.name, "citrolabs");
     assert.equal(marketplace.owner.name, "CitroLabs");
-    assert.deepEqual(marketplace.plugins.map(plugin => ({
-      name: plugin.name,
-      source: plugin.source,
-      category: plugin.category,
-      strict: plugin.strict
-    })), [{
-      name: "safari-browser-use",
-      source: "./",
-      category: "Developer Tools",
-      strict: true
-    }]);
+    assert.deepEqual(
+      marketplace.plugins.map(plugin => ({
+        name: plugin.name,
+        source: plugin.source,
+        category: plugin.category,
+        strict: plugin.strict
+      })),
+      [
+        {
+          name: "safari-browser-use",
+          source: "./",
+          category: "Developer Tools",
+          strict: true
+        }
+      ]
+    );
   }
 });

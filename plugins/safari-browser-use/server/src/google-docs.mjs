@@ -27,9 +27,7 @@ function googleDocsTarget(value) {
 }
 
 function googleDocsUrl(target, suffix) {
-  const account = target.uid === undefined
-    ? ""
-    : `/u/${target.uid}`;
+  const account = target.uid === undefined ? "" : `/u/${target.uid}`;
 
   return (
     `https://docs.google.com/document${account}/d/` +
@@ -44,7 +42,7 @@ function decodeHtmlText(value) {
     gt: ">",
     lt: "<",
     nbsp: " ",
-    quot: "\""
+    quot: '"'
   };
 
   return String(value).replace(
@@ -58,9 +56,7 @@ function decodeHtmlText(value) {
           lower.slice(hexadecimal ? 2 : 1),
           hexadecimal ? 16 : 10
         );
-        return Number.isFinite(code)
-          ? String.fromCodePoint(code)
-          : match;
+        return Number.isFinite(code) ? String.fromCodePoint(code) : match;
       }
 
       return Object.prototype.hasOwnProperty.call(named, lower)
@@ -73,10 +69,10 @@ function decodeHtmlText(value) {
 export function googleDocsHtmlToText(html) {
   const source = String(html);
   const contents =
-    /<[^>]+class=["'][^"']*\bdoc-content\b[^"']*["'][^>]*>([\s\S]*?)<\/(?:div|main)>/i
-      .exec(source) ||
-    /<[^>]+id=["']contents["'][^>]*>([\s\S]*?)<\/(?:div|main)>/i
-      .exec(source);
+    /<[^>]+class=["'][^"']*\bdoc-content\b[^"']*["'][^>]*>([\s\S]*?)<\/(?:div|main)>/i.exec(
+      source
+    ) ||
+    /<[^>]+id=["']contents["'][^>]*>([\s\S]*?)<\/(?:div|main)>/i.exec(source);
   const body = contents ? contents[1] : source;
 
   return decodeHtmlText(
@@ -94,8 +90,9 @@ export function googleDocsHtmlToText(html) {
 
 export function parseGoogleDocsUrl(url) {
   const match =
-    /^https:\/\/docs\.google\.com\/document(?:\/u\/(\d+))?\/d\/([A-Za-z0-9_-]+)(?:[/?#]|$)/i
-      .exec(String(url));
+    /^https:\/\/docs\.google\.com\/document(?:\/u\/(\d+))?\/d\/([A-Za-z0-9_-]+)(?:[/?#]|$)/i.exec(
+      String(url)
+    );
 
   if (!match) {
     throw new Error("invalid_google_docs_url");
@@ -131,8 +128,7 @@ export function createGoogleDocs({ loadHtml, openEditor }) {
 
   function create(uid) {
     const target = googleDocsTarget({ docId: "create", uid });
-    const url =
-      `https://docs.google.com/document/u/${target.uid}/create`;
+    const url = `https://docs.google.com/document/u/${target.uid}/create`;
 
     connect(url);
 

@@ -1,20 +1,10 @@
-import {
-  copyFile,
-  mkdir,
-  readFile,
-  writeFile
-} from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import {
-  buildPlaywrightAriaSnapshot
-} from "./build-playwright-aria-snapshot.mjs";
+import { buildPlaywrightAriaSnapshot } from "./build-playwright-aria-snapshot.mjs";
 
-const repositoryRoot = resolve(
-  dirname(fileURLToPath(import.meta.url)),
-  ".."
-);
+const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const templatePath = resolve(
   repositoryRoot,
   "plugins/safari-browser-use/server/src/jxa-server.template.js"
@@ -126,7 +116,10 @@ export async function buildPlugin({
     buildPlaywrightAriaSnapshot(),
     readFile(safariVersionPath, "utf8"),
     readFile(toolDefinitionsPath, "utf8"),
-    readFile(resolve(dirname(toolDefinitionsPath), "everyday-tools.mjs"), "utf8"),
+    readFile(
+      resolve(dirname(toolDefinitionsPath), "everyday-tools.mjs"),
+      "utf8"
+    ),
     readFile(nativeInputPath, "utf8"),
     readFile(googleAccountsPath, "utf8"),
     readFile(googleDocsPath, "utf8"),
@@ -145,9 +138,9 @@ export async function buildPlugin({
     ["/*__SBU_PAGE_RUNTIME__*/", withoutExports(pageRuntime)],
     [
       "/*__SBU_PLAYWRIGHT_ARIA_SNAPSHOT_SOURCE__*/",
-      `var SBU_PLAYWRIGHT_ARIA_SNAPSHOT_SOURCE = ${
-        JSON.stringify(playwrightAriaSnapshot)
-      };`
+      `var SBU_PLAYWRIGHT_ARIA_SNAPSHOT_SOURCE = ${JSON.stringify(
+        playwrightAriaSnapshot
+      )};`
     ],
     ["/*__SBU_SAFARI_VERSION__*/", withoutExports(safariVersion)],
     ["/*__SBU_TOOL_DEFINITIONS__*/", withoutExports(toolDefinitions)],
@@ -170,9 +163,9 @@ export async function buildPlugin({
     ],
     [
       "/*__SBU_DOCUMENTATION_TROUBLESHOOTING__*/",
-      `var SBU_DOCUMENTATION_TROUBLESHOOTING_TEXT = ${
-        JSON.stringify(troubleshooting)
-      };`
+      `var SBU_DOCUMENTATION_TROUBLESHOOTING_TEXT = ${JSON.stringify(
+        troubleshooting
+      )};`
     ]
   ];
   const output = replacements.reduce(
@@ -197,12 +190,14 @@ export async function buildDistribution() {
   });
   await mkdir(skillReferencesDirectory, { recursive: true });
 
-  await Promise.all(sharedReferenceNames.map(name =>
-    copyFile(
-      resolve(pluginReferencesDirectory, name),
-      resolve(skillReferencesDirectory, name)
+  await Promise.all(
+    sharedReferenceNames.map(name =>
+      copyFile(
+        resolve(pluginReferencesDirectory, name),
+        resolve(skillReferencesDirectory, name)
+      )
     )
-  ));
+  );
 }
 
 if (

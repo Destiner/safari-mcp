@@ -1,10 +1,7 @@
 ObjC.import("Foundation");
 ObjC.import("CoreGraphics");
 ObjC.import("AppKit");
-ObjC.bindFunction(
-  "CGWindowListCopyWindowInfo",
-  ["id", ["uint32", "uint32"]]
-);
+ObjC.bindFunction("CGWindowListCopyWindowInfo", ["id", ["uint32", "uint32"]]);
 
 /*__SBU_PAGE_RUNTIME__*/
 
@@ -38,6 +35,7 @@ ObjC.bindFunction(
 
 /*__SBU_DOCUMENTATION_TROUBLESHOOTING__*/
 
+// oxlint-disable-next-line no-unused-vars -- osascript calls the JXA run entrypoint.
 var run = (function (globalObject) {
   var foundation = $;
   var safari = Application("Safari");
@@ -61,12 +59,8 @@ var run = (function (globalObject) {
   }
 
   function writeLine(value) {
-    var text = foundation(
-      JSON.stringify(value) + "\n"
-    );
-    output.writeData(
-      text.dataUsingEncoding(foundation.NSUTF8StringEncoding)
-    );
+    var text = foundation(JSON.stringify(value) + "\n");
+    output.writeData(text.dataUsingEncoding(foundation.NSUTF8StringEncoding));
   }
 
   function decode(data) {
@@ -100,12 +94,8 @@ var run = (function (globalObject) {
   });
 
   function safariVersion() {
-    var bundle = foundation.NSBundle.bundleWithPath(
-      "/Applications/Safari.app"
-    );
-    var value = bundle.objectForInfoDictionaryKey(
-      "CFBundleShortVersionString"
-    );
+    var bundle = foundation.NSBundle.bundleWithPath("/Applications/Safari.app");
+    var value = bundle.objectForInfoDictionaryKey("CFBundleShortVersionString");
 
     return String(ObjC.unwrap(value));
   }
@@ -198,9 +188,7 @@ var run = (function (globalObject) {
     var selectedTab = target.window.currentTab();
 
     if (Number(selectedTab.index()) === target.tabIndex) {
-      throw new Error(
-        "Refusing to close the selected Safari tab."
-      );
+      throw new Error("Refusing to close the selected Safari tab.");
     }
 
     target.tab.close();
@@ -215,9 +203,7 @@ var run = (function (globalObject) {
 
     if (windows.length === 0) {
       if (hasRequestedWindow) {
-        throw new Error(
-          "Safari window not found: " + requestedWindowId
-        );
+        throw new Error("Safari window not found: " + requestedWindowId);
       }
 
       safari.Document().make();
@@ -237,9 +223,7 @@ var run = (function (globalObject) {
       }
 
       if (window === null) {
-        throw new Error(
-          "Safari window not found: " + requestedWindowId
-        );
+        throw new Error("Safari window not found: " + requestedWindowId);
       }
     }
 
@@ -284,9 +268,7 @@ var run = (function (globalObject) {
         tab.close();
       },
       sleep: function (milliseconds) {
-        foundation.NSThread.sleepForTimeInterval(
-          milliseconds / 1000
-        );
+        foundation.NSThread.sleepForTimeInterval(milliseconds / 1000);
       },
       now: Date.now,
       timeoutMs: 15000
@@ -294,9 +276,10 @@ var run = (function (globalObject) {
   }
 
   function pageJavaScript(method, params) {
-    var runtime = method.indexOf("webmcp.") === 0
-      ? runWebmcpPageOperation.toString()
-      : runPageOperation.toString();
+    var runtime =
+      method.indexOf("webmcp.") === 0
+        ? runWebmcpPageOperation.toString()
+        : runPageOperation.toString();
     var usesAriaSnapshot = method === "playwright.domSnapshot";
 
     return [
@@ -326,10 +309,7 @@ var run = (function (globalObject) {
   }
 
   function runPageInTab(tab, method, params) {
-    var raw = safari.doJavaScript(
-      pageJavaScript(method, params),
-      { in: tab }
-    );
+    var raw = safari.doJavaScript(pageJavaScript(method, params), { in: tab });
     var envelope;
 
     try {
@@ -339,20 +319,14 @@ var run = (function (globalObject) {
     }
 
     if (!envelope.ok) {
-      throw new Error(
-        envelope.error || "Safari page operation failed."
-      );
+      throw new Error(envelope.error || "Safari page operation failed.");
     }
 
     return envelope.value;
   }
 
   function runPage(method, params) {
-    return runPageInTab(
-      findTab(params.tabId).tab,
-      method,
-      params
-    );
+    return runPageInTab(findTab(params.tabId).tab, method, params);
   }
 
   function runGesture(params) {
@@ -381,9 +355,7 @@ var run = (function (globalObject) {
 
   function nativeWindowBounds(tabId) {
     var windowId = parseTabId(tabId).windowId;
-    var windows = ObjC.deepUnwrap(
-      foundation.CGWindowListCopyWindowInfo(1, 0)
-    );
+    var windows = ObjC.deepUnwrap(foundation.CGWindowListCopyWindowInfo(1, 0));
 
     for (var index = 0; index < windows.length; index++) {
       var window = windows[index];
@@ -433,7 +405,7 @@ var run = (function (globalObject) {
     } catch (error) {
       throw new Error(
         "native_input_permission_denied: allow accessibility " +
-        "control for the app running Safari Browser Use"
+          "control for the app running Safari Browser Use"
       );
     }
   }
@@ -474,6 +446,7 @@ var run = (function (globalObject) {
     var pasteboard = foundation.NSPasteboard.generalPasteboard;
     var restoredItems = [];
 
+    // oxlint-disable-next-line no-unused-expressions -- JXA invokes zero-argument ObjC methods through property access.
     pasteboard.clearContents;
 
     for (var itemIndex = 0; itemIndex < savedItems.length; itemIndex++) {
@@ -498,14 +471,10 @@ var run = (function (globalObject) {
   function writeNativeClipboard(content) {
     var pasteboard = foundation.NSPasteboard.generalPasteboard;
     var item = foundation.NSPasteboardItem.alloc.init;
-    var text = content && content.text !== undefined
-      ? String(content.text)
-      : "";
+    var text =
+      content && content.text !== undefined ? String(content.text) : "";
 
-    item.setStringForType(
-      foundation(text),
-      foundation.NSPasteboardTypeString
-    );
+    item.setStringForType(foundation(text), foundation.NSPasteboardTypeString);
 
     if (content && content.html !== undefined) {
       item.setStringForType(
@@ -514,18 +483,15 @@ var run = (function (globalObject) {
       );
     }
 
+    // oxlint-disable-next-line no-unused-expressions -- JXA invokes zero-argument ObjC methods through property access.
     pasteboard.clearContents;
     pasteboard.writeObjects(foundation([item]));
   }
 
   function readNativeClipboard() {
     var pasteboard = foundation.NSPasteboard.generalPasteboard;
-    var text = pasteboard.stringForType(
-      foundation.NSPasteboardTypeString
-    );
-    var html = pasteboard.stringForType(
-      foundation.NSPasteboardTypeHTML
-    );
+    var text = pasteboard.stringForType(foundation.NSPasteboardTypeString);
+    var html = pasteboard.stringForType(foundation.NSPasteboardTypeHTML);
 
     return {
       text: text ? String(ObjC.unwrap(text)) : "",
@@ -544,9 +510,7 @@ var run = (function (globalObject) {
       var value = modifierNames[modifier];
 
       if (!value) {
-        throw new Error(
-          "native_input_unsupported_modifier: " + modifier
-        );
+        throw new Error("native_input_unsupported_modifier: " + modifier);
       }
 
       return value;
@@ -564,7 +528,7 @@ var run = (function (globalObject) {
     } catch (error) {
       throw new Error(
         "native_input_permission_denied: allow accessibility " +
-        "control for the app running Safari Browser Use"
+          "control for the app running Safari Browser Use"
       );
     }
   }
@@ -584,9 +548,7 @@ var run = (function (globalObject) {
     restoreClipboard: restoreNativeClipboard,
     postShortcut: postNativeShortcut,
     sleep: function (milliseconds) {
-      foundation.NSThread.sleepForTimeInterval(
-        milliseconds / 1000
-      );
+      foundation.NSThread.sleepForTimeInterval(milliseconds / 1000);
     }
   });
 
@@ -614,11 +576,7 @@ var run = (function (globalObject) {
     setControlPassthrough(params.tabId, true);
 
     try {
-      return nativeInput.clickAt(
-        params.tabId,
-        params.x,
-        params.y
-      );
+      return nativeInput.clickAt(params.tabId, params.x, params.y);
     } finally {
       setControlPassthrough(params.tabId, false);
     }
@@ -731,11 +689,11 @@ var run = (function (globalObject) {
   // Automatic behaviour. Every switch can be turned off with
   // browser.webmcp.auto({ ... }); defaults favour learning without asking.
   var webmcpAuto = {
-    record: true,   // record every task tab opened with browser.tabs.new()
-    probe: true,    // recover eligible unseen GET URLs once per document
-    suggest: true,  // annotate domSnapshot() with the endpoints behind it
-    expose: true,   // register data-bearing read endpoints as MCP tools
-    remember: true  // keep a credential-free skeleton per site on disk
+    record: true, // record every task tab opened with browser.tabs.new()
+    probe: true, // recover eligible unseen GET URLs once per document
+    suggest: true, // annotate domSnapshot() with the endpoints behind it
+    expose: true, // register data-bearing read endpoints as MCP tools
+    remember: true // keep a credential-free skeleton per site on disk
   };
   var webmcpAutoIdentities = [];
   var webmcpExposed = {};
@@ -756,12 +714,16 @@ var run = (function (globalObject) {
   }
 
   function webmcpMemoryDirectory() {
-    return ObjC.unwrap(foundation.NSHomeDirectory()) +
-      "/Library/Application Support/safari-browser-use/webmcp";
+    return (
+      ObjC.unwrap(foundation.NSHomeDirectory()) +
+      "/Library/Application Support/safari-browser-use/webmcp"
+    );
   }
 
   function webmcpMemoryPath(site) {
-    var name = String(site).toLowerCase().replace(/[^a-z0-9.-]+/g, "_");
+    var name = String(site)
+      .toLowerCase()
+      .replace(/[^a-z0-9.-]+/g, "_");
     return webmcpMemoryDirectory() + "/" + name + ".json";
   }
 
@@ -777,20 +739,20 @@ var run = (function (globalObject) {
 
   function writeTextFile(path, text) {
     var directory = path.slice(0, path.lastIndexOf("/"));
-    foundation.NSFileManager.defaultManager
-      .createDirectoryAtPathWithIntermediateDirectoriesAttributesError(
-        directory,
-        true,
-        $(),
-        null
-      );
-    foundation.NSString.stringWithString(text)
-      .writeToFileAtomicallyEncodingError(
-        path,
-        true,
-        foundation.NSUTF8StringEncoding,
-        null
-      );
+    foundation.NSFileManager.defaultManager.createDirectoryAtPathWithIntermediateDirectoriesAttributesError(
+      directory,
+      true,
+      $(),
+      null
+    );
+    foundation.NSString.stringWithString(
+      text
+    ).writeToFileAtomicallyEncodingError(
+      path,
+      true,
+      foundation.NSUTF8StringEncoding,
+      null
+    );
   }
 
   function loadSiteMemory(site) {
@@ -994,10 +956,7 @@ var run = (function (globalObject) {
         extraUrls: webmcpStore.rememberedProbeUrls(entry.site)
       });
 
-      if (
-        entry.options &&
-        entry.options.recoverObservedCrossSiteJson
-      ) {
+      if (entry.options && entry.options.recoverObservedCrossSiteJson) {
         probeWebmcp(tabId, entry, {
           limit: 20,
           timeoutMs: 8000,
@@ -1106,8 +1065,11 @@ var run = (function (globalObject) {
         try {
           status = runPage("webmcp.status", { tabId: tabs[index].id });
         } catch (error) {
-          throw new Error("recorder_stop_failed: cannot verify tab " + tabs[index].id +
-            "; close it or allow page JavaScript and retry");
+          throw new Error(
+            "recorder_stop_failed: cannot verify tab " +
+              tabs[index].id +
+              "; close it or allow page JavaScript and retry"
+          );
         }
         if (status.documentId === entry.documentId) matches.push(tabs[index]);
       }
@@ -1116,14 +1078,20 @@ var run = (function (globalObject) {
         return String(tab.url || "") === entry.identity.url;
       });
       if (matches.length) {
-        throw new Error("recorder_stop_failed: recorder document identity unavailable; close the recorded page and retry");
+        throw new Error(
+          "recorder_stop_failed: recorder document identity unavailable; close the recorded page and retry"
+        );
       }
     } else {
-      throw new Error("recorder_stop_failed: recorder identity unavailable; close the recorded page and reset the session");
+      throw new Error(
+        "recorder_stop_failed: recorder identity unavailable; close the recorded page and reset the session"
+      );
     }
 
     if (matches.length > 1) {
-      throw new Error("recorder_stop_failed: ambiguous recorder target; close duplicate pages and retry");
+      throw new Error(
+        "recorder_stop_failed: ambiguous recorder target; close duplicate pages and retry"
+      );
     }
     return matches.length ? matches[0].id : null;
   }
@@ -1146,8 +1114,11 @@ var run = (function (globalObject) {
     try {
       if (targetId !== null) runPage("webmcp.uninstall", { tabId: targetId });
     } catch (error) {
+      // Preserve the source contract checked by the offline runtime integration test.
+      // prettier-ignore
       if (everydayOperation) throw new Error("recorder_stop_failed: " + tabId +
-        "; could not uninstall recorder at " + targetId + "; close that page or restore JavaScript access and retry");
+        "; could not uninstall recorder at " + targetId +
+        "; close that page or restore JavaScript access and retry");
       // The tab may already be gone.
     }
 
@@ -1161,7 +1132,11 @@ var run = (function (globalObject) {
     var failure = null;
 
     for (var index = 0; index < tabIds.length; index++) {
-      try { stopWebmcpRecorder(tabIds[index]); } catch (error) { failure = error; }
+      try {
+        stopWebmcpRecorder(tabIds[index]);
+      } catch (error) {
+        failure = error;
+      }
     }
     if (failure) throw failure;
   }
@@ -1207,11 +1182,12 @@ var run = (function (globalObject) {
       token: token,
       site: entry.site,
       urls: Array.isArray(options.urls) ? options.urls : undefined,
-      extraUrls: Array.isArray(options.extraUrls) ? options.extraUrls : undefined,
+      extraUrls: Array.isArray(options.extraUrls)
+        ? options.extraUrls
+        : undefined,
       limit: options.limit,
       thirdParty: options.thirdParty === true,
-      observedCrossSiteJsonOnly:
-        options.observedCrossSiteJsonOnly === true
+      observedCrossSiteJsonOnly: options.observedCrossSiteJsonOnly === true
     });
 
     if (started.total === 0) {
@@ -1248,8 +1224,7 @@ var run = (function (globalObject) {
 
   function webmcpToken() {
     return (
-      Date.now().toString(36) + "-" +
-      Math.random().toString(36).slice(2, 10)
+      Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10)
     );
   }
 
@@ -1257,9 +1232,10 @@ var run = (function (globalObject) {
     var shaped = {
       name: name,
       method: request.method,
-      url: request.url.length > 300
-        ? request.url.slice(0, 300) + "…(" + request.url.length + " chars)"
-        : request.url,
+      url:
+        request.url.length > 300
+          ? request.url.slice(0, 300) + "…(" + request.url.length + " chars)"
+          : request.url,
       httpStatus: result.httpStatus,
       ok: Boolean(result.ok),
       contentType: result.contentType || "",
@@ -1292,9 +1268,10 @@ var run = (function (globalObject) {
     if (parsed !== undefined) {
       shaped.body = options.pick ? pickPaths(parsed, options.pick) : parsed;
     } else {
-      shaped.body = options.raw === true || text.length <= 4000
-        ? text
-        : text.slice(0, 4000) + "…";
+      shaped.body =
+        options.raw === true || text.length <= 4000
+          ? text
+          : text.slice(0, 4000) + "…";
       shaped.bodyIsText = true;
     }
 
@@ -1376,9 +1353,10 @@ var run = (function (globalObject) {
     }
 
     if (method === "webmcp.suggest") {
-      var snapshotText = typeof params.snapshot === "string"
-        ? params.snapshot
-        : runPage("playwright.domSnapshot", { tabId: tabId });
+      var snapshotText =
+        typeof params.snapshot === "string"
+          ? params.snapshot
+          : runPage("playwright.domSnapshot", { tabId: tabId });
       return webmcpStore.suggest(site, snapshotText, { limit: options.limit });
     }
 
@@ -1420,10 +1398,13 @@ var run = (function (globalObject) {
 
       if (!readOnly && options.confirmed !== true) {
         throw new Error(
-          "webmcp_confirmation_required: " + endpoint.method + " " +
-          endpoint.templatePath + " changes data. Describe the exact " +
-          "request to the user, obtain confirmation, then pass " +
-          "{ confirmed: true }."
+          "webmcp_confirmation_required: " +
+            endpoint.method +
+            " " +
+            endpoint.templatePath +
+            " changes data. Describe the exact " +
+            "request to the user, obtain confirmation, then pass " +
+            "{ confirmed: true }."
         );
       }
 
@@ -1474,11 +1455,7 @@ var run = (function (globalObject) {
     throw new Error("Unsupported Safari operation: " + method);
   }
 
-  function restoreControlForNavigation(
-    tabId,
-    initialState,
-    options
-  ) {
+  function restoreControlForNavigation(tabId, initialState, options) {
     options = options || {};
 
     return restoreControlAfterNavigation({
@@ -1499,9 +1476,7 @@ var run = (function (globalObject) {
         ensureControlIndicator(tabId);
       },
       sleep: function (milliseconds) {
-        foundation.NSThread.sleepForTimeInterval(
-          milliseconds / 1000
-        );
+        foundation.NSThread.sleepForTimeInterval(milliseconds / 1000);
       },
       returnOnTimeout: options.returnOnTimeout,
       settleTimeMs: options.settleTimeMs,
@@ -1543,11 +1518,7 @@ var run = (function (globalObject) {
   function tabMetadataForId(tabId) {
     var target = findTab(tabId);
 
-    return tabMetadata(
-      target.window,
-      target.tab,
-      target.tabIndex
-    );
+    return tabMetadata(target.window, target.tab, target.tabIndex);
   }
 
   function synchronizeActionTab(identity, tabId) {
@@ -1556,7 +1527,7 @@ var run = (function (globalObject) {
     if (
       metadata.id !== identity.id ||
       metadata.url !== identity.url ||
-      identity.everyday && metadata.title !== identity.title
+      (identity.everyday && metadata.title !== identity.title)
     ) {
       if (!everydayOperation) webmcpStore.retarget(identity.id, metadata.id);
       completeTabNavigation(identity, metadata);
@@ -1566,12 +1537,7 @@ var run = (function (globalObject) {
     return metadata;
   }
 
-  function completeNewTabTransition(
-    identity,
-    transition,
-    tabs,
-    openedTabs
-  ) {
+  function completeNewTabTransition(identity, transition, tabs, openedTabs) {
     var source = resolveTabIdentity(identity, tabs);
     var matches = openedTabs;
 
@@ -1604,11 +1570,13 @@ var run = (function (globalObject) {
     var deadline = Date.now() + timeoutMs;
 
     while (Date.now() <= deadline) {
-      if (runPage("playwright.locator.matchesState", {
-        tabId: params.tabId,
-        locator: params.locator,
-        state: state
-      })) {
+      if (
+        runPage("playwright.locator.matchesState", {
+          tabId: params.tabId,
+          locator: params.locator,
+          state: state
+        })
+      ) {
         return { matched: true };
       }
 
@@ -1624,10 +1592,7 @@ var run = (function (globalObject) {
       options.timeoutMs === undefined ? 3000 : options.timeoutMs,
       10000
     );
-    var result = runPage(
-      "playwright.locator.uploadFiles",
-      params
-    );
+    var result = runPage("playwright.locator.uploadFiles", params);
     var deadline = Date.now() + timeoutMs;
 
     while (result.status === "pending" && Date.now() <= deadline) {
@@ -1651,9 +1616,7 @@ var run = (function (globalObject) {
       token: result.token
     });
 
-    throw new Error(
-      result.error || "file_upload_input_not_captured"
-    );
+    throw new Error(result.error || "file_upload_input_not_captured");
   }
 
   function waitForFileUpload(params) {
@@ -1685,9 +1648,7 @@ var run = (function (globalObject) {
       return result;
     }
 
-    throw new Error(
-      result.error || "file_upload_input_not_captured"
-    );
+    throw new Error(result.error || "file_upload_input_not_captured");
   }
 
   function waitForURL(params) {
@@ -1710,9 +1671,7 @@ var run = (function (globalObject) {
 
       if (candidate) {
         try {
-          var pageState = inspectControlledDocument(
-            candidate.id
-          );
+          var pageState = inspectControlledDocument(candidate.id);
 
           if (pageState.url === candidate.url) {
             controlLifecycle.activate(candidate.id);
@@ -1753,23 +1712,32 @@ var run = (function (globalObject) {
 
     while (Date.now() <= deadline) {
       var observedTabs = listTabs();
-      if (params.tabIdentity.everyday && !everydayTopologyMatches(params.tabIdentity, observedTabs)) {
-        throw new Error("stale_tab_handle: navigation topology changed; relist tabs");
+      if (
+        params.tabIdentity.everyday &&
+        !everydayTopologyMatches(params.tabIdentity, observedTabs)
+      ) {
+        throw new Error(
+          "stale_tab_handle: navigation topology changed; relist tabs"
+        );
       }
-      var metadata = params.tabIdentity.everydayExpectedUrl ? resolveTabForUrlWait(
-        params.tabIdentity, observedTabs, params.tabIdentity.everydayExpectedUrl, true
-      ) : resolveTabIdentity(params.tabIdentity, observedTabs);
-      if (!metadata) throw new Error("stale_tab_handle: expected navigation URL changed; relist tabs");
+      var metadata = params.tabIdentity.everydayExpectedUrl
+        ? resolveTabForUrlWait(
+            params.tabIdentity,
+            observedTabs,
+            params.tabIdentity.everydayExpectedUrl,
+            true
+          )
+        : resolveTabIdentity(params.tabIdentity, observedTabs);
+      if (!metadata)
+        throw new Error(
+          "stale_tab_handle: expected navigation URL changed; relist tabs"
+        );
 
       try {
         var pageState = runPage("playwright.pageState", {
           tabId: metadata.id
         });
-        var matched = loadSettler.observe(
-          pageState,
-          metadata.url,
-          Date.now()
-        );
+        var matched = loadSettler.observe(pageState, metadata.url, Date.now());
 
         if (matched) {
           controlLifecycle.activate(metadata.id);
@@ -1853,10 +1821,7 @@ var run = (function (globalObject) {
       retargetTabIdentity(params.tabIdentity, url);
 
       try {
-        params.tabId = resolveTabIdentity(
-          params.tabIdentity,
-          listTabs()
-        ).id;
+        params.tabId = resolveTabIdentity(params.tabIdentity, listTabs()).id;
       } catch (error) {
         // The destination may already be redirecting.
       }
@@ -1874,11 +1839,7 @@ var run = (function (globalObject) {
     if (method === "playwright.nativeClickAt") {
       var nativeClickState = navigationInitialState(params.tabId);
       var nativeClickResult = runNativeClick(params);
-      restoreAfterPossibleNavigation(
-        params.tabId,
-        nativeClickState,
-        false
-      );
+      restoreAfterPossibleNavigation(params.tabId, nativeClickState, false);
       return nativeClickResult;
     }
 
@@ -1897,11 +1858,7 @@ var run = (function (globalObject) {
     if (method === "playwright.gesture") {
       var gestureState = navigationInitialState(params.tabId);
       var gestureResult = runGesture(params);
-      restoreAfterPossibleNavigation(
-        params.tabId,
-        gestureState,
-        false
-      );
+      restoreAfterPossibleNavigation(params.tabId, gestureState, false);
       return gestureResult;
     }
 
@@ -1911,30 +1868,21 @@ var run = (function (globalObject) {
         "playwright.locator.press",
         "playwright.locator.selectOption"
       ];
-      var mayNavigate =
-        navigationMethods.indexOf(method) !== -1;
+      var mayNavigate = navigationMethods.indexOf(method) !== -1;
       var operationState = mayNavigate
         ? navigationInitialState(params.tabId)
         : null;
-      var operationTabsBefore = mayNavigate
-        ? resolvedTabs
-        : null;
+      var operationTabsBefore = mayNavigate ? resolvedTabs : null;
       var operationResult = runPage(method, params);
 
       if (method === "playwright.domSnapshot") {
         operationResult = annotateSnapshot(params.tabId, operationResult);
       }
 
-      var transition = operationResult &&
-        operationResult.transition;
-      var operationTabsAfter = mayNavigate
-        ? listTabs()
-        : null;
+      var transition = operationResult && operationResult.transition;
+      var operationTabsAfter = mayNavigate ? listTabs() : null;
       var openedTabs = mayNavigate
-        ? findOpenedTabs(
-            operationTabsBefore,
-            operationTabsAfter
-          )
+        ? findOpenedTabs(operationTabsBefore, operationTabsAfter)
         : [];
 
       if (
@@ -1942,25 +1890,19 @@ var run = (function (globalObject) {
         openedTabs.length === 0 &&
         !transition
       ) {
-        var delayedTabs = findOpenedTabsAfterDelay(
-          operationTabsBefore,
-          {
-            delayMs: 800,
-            listTabs: listTabs,
-            sleep: function (milliseconds) {
-              foundation.NSThread.sleepForTimeInterval(
-                milliseconds / 1000
-              );
-            }
+        var delayedTabs = findOpenedTabsAfterDelay(operationTabsBefore, {
+          delayMs: 800,
+          listTabs: listTabs,
+          sleep: function (milliseconds) {
+            foundation.NSThread.sleepForTimeInterval(milliseconds / 1000);
           }
-        );
+        });
         operationTabsAfter = delayedTabs.tabs;
         openedTabs = delayedTabs.openedTabs;
       }
 
       var navigationExpected = Boolean(
-        operationResult &&
-        operationResult.navigationExpected
+        operationResult && operationResult.navigationExpected
       );
 
       if (
@@ -2016,12 +1958,7 @@ var run = (function (globalObject) {
             navigationExpected
           );
 
-          if (
-            shouldSynchronizeActionTab(
-              navigationExpected,
-              restoration
-            )
-          ) {
+          if (shouldSynchronizeActionTab(navigationExpected, restoration)) {
             var navigationMetadata = synchronizeActionTab(
               params.tabIdentity,
               params.tabId
@@ -2070,24 +2007,20 @@ var run = (function (globalObject) {
           issues.push("Safari has no open window.");
         } else {
           try {
-            safari.doJavaScript(
-              "document.title",
-              { in: windows[0].currentTab() }
-            );
+            safari.doJavaScript("document.title", {
+              in: windows[0].currentTab()
+            });
             javascriptFromAppleEvents = true;
           } catch (error) {
             issues.push(
               "Enable Allow JavaScript from Apple Events in " +
-              "Safari Settings > Developer > Automation."
+                "Safari Settings > Developer > Automation."
             );
           }
         }
       }
     } catch (error) {
-      issues.push(
-        "Apple Events failed: " +
-        (error.message || String(error))
-      );
+      issues.push("Apple Events failed: " + (error.message || String(error)));
     }
 
     return {
@@ -2126,16 +2059,11 @@ var run = (function (globalObject) {
   }
 
   SafariLocator.prototype.append = function (step) {
-    return new SafariLocator(
-      this.tabIdentity,
-      this.steps.concat([step])
-    );
+    return new SafariLocator(this.tabIdentity, this.steps.concat([step]));
   };
 
   SafariLocator.prototype.locator = function (selector) {
-    return this.append(
-      locatorStep("css", { selector: selector })
-    );
+    return this.append(locatorStep("css", { selector: selector }));
   };
 
   SafariLocator.prototype.getByRole = function (role, options) {
@@ -2146,45 +2074,64 @@ var run = (function (globalObject) {
       value.name = options.name;
     }
 
-    return this.append(locatorStep("role", value, {
-      exact: options.exact
-    }));
+    return this.append(
+      locatorStep("role", value, {
+        exact: options.exact
+      })
+    );
   };
 
   SafariLocator.prototype.getByText = function (text, options) {
     options = options || {};
-    return this.append(locatorStep("text", {
-      text: text
-    }, {
-      exact: options.exact
-    }));
+    return this.append(
+      locatorStep(
+        "text",
+        {
+          text: text
+        },
+        {
+          exact: options.exact
+        }
+      )
+    );
   };
 
   SafariLocator.prototype.getByLabel = function (text, options) {
     options = options || {};
-    return this.append(locatorStep("label", {
-      text: text
-    }, {
-      exact: options.exact
-    }));
+    return this.append(
+      locatorStep(
+        "label",
+        {
+          text: text
+        },
+        {
+          exact: options.exact
+        }
+      )
+    );
   };
 
-  SafariLocator.prototype.getByPlaceholder = function (
-    text,
-    options
-  ) {
+  SafariLocator.prototype.getByPlaceholder = function (text, options) {
     options = options || {};
-    return this.append(locatorStep("placeholder", {
-      text: text
-    }, {
-      exact: options.exact
-    }));
+    return this.append(
+      locatorStep(
+        "placeholder",
+        {
+          text: text
+        },
+        {
+          exact: options.exact
+        }
+      )
+    );
   };
 
   SafariLocator.prototype.getByTestId = function (testId) {
-    return this.append(locatorStep("testId", {
-      testId: testId
-    }));
+    return this.append(
+      locatorStep("testId", {
+        testId: testId
+      })
+    );
   };
 
   SafariLocator.prototype.first = function () {
@@ -2204,10 +2151,7 @@ var run = (function (globalObject) {
     params.tabIdentity = this.tabIdentity;
     params.locator = this.steps;
 
-    return callSafari(
-      "playwright.locator." + operation,
-      params
-    );
+    return callSafari("playwright.locator." + operation, params);
   };
 
   SafariLocator.prototype.count = function () {
@@ -2302,20 +2246,14 @@ var run = (function (globalObject) {
     });
   };
 
-  SafariLocator.prototype.setChecked = function (
-    checked,
-    options
-  ) {
+  SafariLocator.prototype.setChecked = function (checked, options) {
     return this.call("setChecked", {
       checked: checked,
       options: options || {}
     });
   };
 
-  SafariLocator.prototype.selectOption = function (
-    value,
-    options
-  ) {
+  SafariLocator.prototype.selectOption = function (value, options) {
     return this.call("selectOption", {
       value: value,
       options: options || {}
@@ -2375,41 +2313,27 @@ var run = (function (globalObject) {
     ]);
   };
 
-  SafariPlaywright.prototype.getByRole = function (
-    role,
-    options
-  ) {
-    return new SafariLocator(this.tabIdentity, [])
-      .getByRole(role, options);
+  SafariPlaywright.prototype.getByRole = function (role, options) {
+    return new SafariLocator(this.tabIdentity, []).getByRole(role, options);
   };
 
-  SafariPlaywright.prototype.getByText = function (
-    text,
-    options
-  ) {
-    return new SafariLocator(this.tabIdentity, [])
-      .getByText(text, options);
+  SafariPlaywright.prototype.getByText = function (text, options) {
+    return new SafariLocator(this.tabIdentity, []).getByText(text, options);
   };
 
-  SafariPlaywright.prototype.getByLabel = function (
-    text,
-    options
-  ) {
-    return new SafariLocator(this.tabIdentity, [])
-      .getByLabel(text, options);
+  SafariPlaywright.prototype.getByLabel = function (text, options) {
+    return new SafariLocator(this.tabIdentity, []).getByLabel(text, options);
   };
 
-  SafariPlaywright.prototype.getByPlaceholder = function (
-    text,
-    options
-  ) {
-    return new SafariLocator(this.tabIdentity, [])
-      .getByPlaceholder(text, options);
+  SafariPlaywright.prototype.getByPlaceholder = function (text, options) {
+    return new SafariLocator(this.tabIdentity, []).getByPlaceholder(
+      text,
+      options
+    );
   };
 
   SafariPlaywright.prototype.getByTestId = function (testId) {
-    return new SafariLocator(this.tabIdentity, [])
-      .getByTestId(testId);
+    return new SafariLocator(this.tabIdentity, []).getByTestId(testId);
   };
 
   SafariPlaywright.prototype.domSnapshot = function (options) {
@@ -2420,10 +2344,7 @@ var run = (function (globalObject) {
     });
   };
 
-  SafariPlaywright.prototype.armFileUpload = function (
-    paths,
-    options
-  ) {
+  SafariPlaywright.prototype.armFileUpload = function (paths, options) {
     return callSafari("playwright.fileUploadArm", {
       files: readLocalFiles(paths),
       options: options || {},
@@ -2438,10 +2359,7 @@ var run = (function (globalObject) {
     });
   };
 
-  SafariPlaywright.prototype.waitForFileUpload = function (
-    token,
-    options
-  ) {
+  SafariPlaywright.prototype.waitForFileUpload = function (token, options) {
     return callSafari("playwright.fileUploadWait", {
       options: options || {},
       tabIdentity: this.tabIdentity,
@@ -2456,10 +2374,7 @@ var run = (function (globalObject) {
     });
   };
 
-  SafariPlaywright.prototype.canvasSnapshot = function (
-    selector,
-    options
-  ) {
+  SafariPlaywright.prototype.canvasSnapshot = function (selector, options) {
     return this.locator(selector).canvasSnapshot(options);
   };
 
@@ -2505,13 +2420,7 @@ var run = (function (globalObject) {
     });
   };
 
-  SafariPlaywright.prototype.drag = function (
-    fromX,
-    fromY,
-    toX,
-    toY,
-    options
-  ) {
+  SafariPlaywright.prototype.drag = function (fromX, fromY, toX, toY, options) {
     options = options || {};
     var from = { x: Number(fromX), y: Number(fromY) };
     var to = { x: Number(toX), y: Number(toY) };
@@ -2553,10 +2462,7 @@ var run = (function (globalObject) {
     });
   };
 
-  SafariPlaywright.prototype.scrollBy = function (
-    deltaX,
-    deltaY
-  ) {
+  SafariPlaywright.prototype.scrollBy = function (deltaX, deltaY) {
     return callSafari("playwright.scrollBy", {
       tabIdentity: this.tabIdentity,
       deltaX: deltaX,
@@ -2564,10 +2470,7 @@ var run = (function (globalObject) {
     });
   };
 
-  SafariPlaywright.prototype.waitForURL = function (
-    expected,
-    options
-  ) {
+  SafariPlaywright.prototype.waitForURL = function (expected, options) {
     return callSafari("playwright.waitForURL", {
       tabIdentity: this.tabIdentity,
       expected: expected,
@@ -2583,20 +2486,13 @@ var run = (function (globalObject) {
   };
 
   SafariPlaywright.prototype.waitForTimeout = function (timeoutMs) {
-    var metadata = resolveTabIdentity(
-      this.tabIdentity,
-      listTabs()
-    );
+    var metadata = resolveTabIdentity(this.tabIdentity, listTabs());
     controlLifecycle.activate(metadata.id);
 
     foundation.NSThread.sleepForTimeInterval(
-      Math.min(30000, Math.max(0, Number(timeoutMs) || 0)) /
-        1000
+      Math.min(30000, Math.max(0, Number(timeoutMs) || 0)) / 1000
     );
-    metadata = resolveTabIdentity(
-      this.tabIdentity,
-      listTabs()
-    );
+    metadata = resolveTabIdentity(this.tabIdentity, listTabs());
     controlLifecycle.activate(metadata.id);
   };
 
@@ -2680,19 +2576,13 @@ var run = (function (globalObject) {
   }
 
   SafariTab.prototype.title = function () {
-    var metadata = resolveTabIdentity(
-      this._identity,
-      listTabs()
-    );
+    var metadata = resolveTabIdentity(this._identity, listTabs());
     controlLifecycle.activate(metadata.id);
     return metadata.title;
   };
 
   SafariTab.prototype.url = function () {
-    var metadata = resolveTabIdentity(
-      this._identity,
-      listTabs()
-    );
+    var metadata = resolveTabIdentity(this._identity, listTabs());
     controlLifecycle.activate(metadata.id);
     return metadata.url;
   };
@@ -2733,7 +2623,8 @@ var run = (function (globalObject) {
   function browserDocumentation(topic) {
     if (topic === undefined || topic === null || topic === "") {
       var header = [
-        "<!-- safari-browser-use " + serverVersion +
+        "<!-- safari-browser-use " +
+          serverVersion +
           " — operating guide returned at runtime -->",
         ""
       ].join("\n");
@@ -2743,16 +2634,17 @@ var run = (function (globalObject) {
 
     var key = String(topic);
 
-    if (
-      Object.prototype.hasOwnProperty.call(documentationTopics, key)
-    ) {
+    if (Object.prototype.hasOwnProperty.call(documentationTopics, key)) {
       return documentationTopics[key];
     }
 
     var names = Object.keys(documentationTopics).join(", ");
     throw new Error(
-      "Unknown documentation topic: " + key +
-        ". Available topics: " + names + "."
+      "Unknown documentation topic: " +
+        key +
+        ". Available topics: " +
+        names +
+        "."
     );
   }
 
@@ -2790,9 +2682,8 @@ var run = (function (globalObject) {
         return webmcpStore.skeleton(String(site));
       },
       import: function (skeleton) {
-        var parsed = typeof skeleton === "string"
-          ? JSON.parse(skeleton)
-          : skeleton;
+        var parsed =
+          typeof skeleton === "string" ? JSON.parse(skeleton) : skeleton;
         var site = parsed && parsed.site;
 
         if (!site) {
@@ -2808,7 +2699,11 @@ var run = (function (globalObject) {
         return webmcpStore.clear(String(site));
       },
       setTier: function (site, name, tier) {
-        var result = webmcpStore.setTier(String(site), String(name), String(tier));
+        var result = webmcpStore.setTier(
+          String(site),
+          String(name),
+          String(tier)
+        );
         saveSiteMemory(String(site), true);
         refreshWebmcpExposure();
         return result;
@@ -2860,18 +2755,22 @@ var run = (function (globalObject) {
       },
       new: function (options) {
         options = options || {};
-        return wrapTab(callSafari("tabs.open", {
-          windowId: options.windowId,
-          active: options.active === true
-        }), { task: true });
+        return wrapTab(
+          callSafari("tabs.open", {
+            windowId: options.windowId,
+            active: options.active === true
+          }),
+          { task: true }
+        );
       }
     })
   });
 
   function openGoogleEditor(url, kind) {
-    var allowed = kind === "docs"
-      ? /^https:\/\/docs\.google\.com\/document\//i
-      : /^https:\/\/docs\.google\.com\/spreadsheets\//i;
+    var allowed =
+      kind === "docs"
+        ? /^https:\/\/docs\.google\.com\/document\//i
+        : /^https:\/\/docs\.google\.com\/spreadsheets\//i;
 
     if (!allowed.test(String(url))) {
       throw new Error("invalid_google_" + kind + "_url");
@@ -2889,10 +2788,7 @@ var run = (function (globalObject) {
     window.currentTab = rawTab;
 
     function tabId() {
-      return (
-        String(window.id()) + ":" +
-        String(Number(rawTab.index()))
-      );
+      return String(window.id()) + ":" + String(Number(rawTab.index()));
     }
 
     function inspect(tab, method) {
@@ -2907,9 +2803,7 @@ var run = (function (globalObject) {
         inspect: inspect,
         now: Date.now,
         sleep: function (milliseconds) {
-          foundation.NSThread.sleepForTimeInterval(
-            milliseconds / 1000
-          );
+          foundation.NSThread.sleepForTimeInterval(milliseconds / 1000);
         },
         timeoutMs: 30000
       });
@@ -2939,9 +2833,7 @@ var run = (function (globalObject) {
             inspect: inspect,
             now: Date.now,
             sleep: function (milliseconds) {
-              foundation.NSThread.sleepForTimeInterval(
-                milliseconds / 1000
-              );
+              foundation.NSThread.sleepForTimeInterval(milliseconds / 1000);
             },
             timeoutMs: 30000
           });
@@ -2997,11 +2889,7 @@ var run = (function (globalObject) {
       },
       getLiveText: function () {
         ensureFocused();
-        nativeInput.shortcut(
-          managedTab.id(),
-          "a",
-          ["command"]
-        );
+        nativeInput.shortcut(managedTab.id(), "a", ["command"]);
         return nativeInput.copy(managedTab.id()).text;
       },
       getSelectedContent: function () {
@@ -3014,11 +2902,7 @@ var run = (function (globalObject) {
       },
       selectAll: function () {
         ensureFocused();
-        nativeInput.shortcut(
-          managedTab.id(),
-          "a",
-          ["command"]
-        );
+        nativeInput.shortcut(managedTab.id(), "a", ["command"]);
       },
       insertHtmlContent: function (html) {
         ensureFocused();
@@ -3029,11 +2913,7 @@ var run = (function (globalObject) {
       },
       deleteSelection: function () {
         ensureFocused();
-        nativeInput.shortcut(
-          managedTab.id(),
-          "delete",
-          []
-        );
+        nativeInput.shortcut(managedTab.id(), "delete", []);
       },
       close: function () {
         managedTab.close();
@@ -3051,9 +2931,7 @@ var run = (function (globalObject) {
     function navigateToCell(cell) {
       var target = String(cell).toUpperCase();
 
-      if (
-        !/^[A-Z]{1,4}\d+(?::[A-Z]{1,4}\d+)?$/.test(target)
-      ) {
+      if (!/^[A-Z]{1,4}\d+(?::[A-Z]{1,4}\d+)?$/.test(target)) {
         throw new Error("invalid_google_sheets_range");
       }
 
@@ -3066,17 +2944,11 @@ var run = (function (globalObject) {
             current.nameBoxPoint.x,
             current.nameBoxPoint.y
           );
-          nativeInput.shortcut(
-            managedTab.id(),
-            "a",
-            ["command"]
-          );
+          nativeInput.shortcut(managedTab.id(), "a", ["command"]);
           nativeInput.paste(managedTab.id(), { text: target });
           nativeInput.shortcut(managedTab.id(), "enter", []);
         } else {
-          managedTab.navigate(
-            googleSheetsRangeUrl(managedTab.url(), target)
-          );
+          managedTab.navigate(googleSheetsRangeUrl(managedTab.url(), target));
         }
       }
 
@@ -3084,9 +2956,7 @@ var run = (function (globalObject) {
         inspect: state,
         now: Date.now,
         sleep: function (milliseconds) {
-          foundation.NSThread.sleepForTimeInterval(
-            milliseconds / 1000
-          );
+          foundation.NSThread.sleepForTimeInterval(milliseconds / 1000);
         },
         timeoutMs: 5000
       });
@@ -3135,16 +3005,10 @@ var run = (function (globalObject) {
         }
 
         var currentUrl = managedTab.url().replace(/#.*$/, "");
-        managedTab.navigate(
-          currentUrl + "#gid=" + encodeURIComponent(value)
-        );
+        managedTab.navigate(currentUrl + "#gid=" + encodeURIComponent(value));
       },
       selectAll: function () {
-        nativeInput.shortcut(
-          managedTab.id(),
-          "a",
-          ["command"]
-        );
+        nativeInput.shortcut(managedTab.id(), "a", ["command"]);
       },
       readSelection: readSelection,
       close: function () {
@@ -3154,23 +3018,22 @@ var run = (function (globalObject) {
   }
 
   function googleSheetsRuntimeUrl(target, gid) {
-    var account = target.uid === undefined
-      ? ""
-      : "/u/" + target.uid;
-    var hash = gid === undefined
-      ? ""
-      : "#gid=" + encodeURIComponent(String(gid));
+    var account = target.uid === undefined ? "" : "/u/" + target.uid;
+    var hash =
+      gid === undefined ? "" : "#gid=" + encodeURIComponent(String(gid));
 
     return (
-      "https://docs.google.com/spreadsheets" + account +
-      "/d/" + target.spreadsheetId + "/edit" + hash
+      "https://docs.google.com/spreadsheets" +
+      account +
+      "/d/" +
+      target.spreadsheetId +
+      "/edit" +
+      hash
     );
   }
 
   function readGoogleSpreadsheet(target) {
-    var editor = googleSheetsEditor(
-      googleSheetsRuntimeUrl(target, target.gid)
-    );
+    var editor = googleSheetsEditor(googleSheetsRuntimeUrl(target, target.gid));
 
     try {
       var current = editor.state();
@@ -3185,22 +3048,18 @@ var run = (function (globalObject) {
   }
 
   function readGoogleSheet(target, gid) {
-    var editor = googleSheetsEditor(
-      googleSheetsRuntimeUrl(target, gid)
-    );
+    var editor = googleSheetsEditor(googleSheetsRuntimeUrl(target, gid));
 
     try {
       editor.navigateToCell("A1");
       editor.selectAll();
       var selection = editor.readSelection();
-      var selectedGid = gid === undefined
-        ? target.gid || "0"
-        : String(gid);
-      var sheet = parseGoogleSheetsBootstrap(
-        editor.source()
-      ).filter(function (candidate) {
-        return String(candidate.gid) === String(selectedGid);
-      })[0] || {
+      var selectedGid = gid === undefined ? target.gid || "0" : String(gid);
+      var sheet = parseGoogleSheetsBootstrap(editor.source()).filter(
+        function (candidate) {
+          return String(candidate.gid) === String(selectedGid);
+        }
+      )[0] || {
         name: "",
         gid: String(selectedGid),
         gridId: String(selectedGid)
@@ -3277,6 +3136,7 @@ var run = (function (globalObject) {
     currentOutput = [];
 
     try {
+      // oxlint-disable-next-line no-eval -- The REPL deliberately evaluates user-supplied JavaScript.
       var value = (0, eval)(code);
       return {
         value: value,
@@ -3350,10 +3210,12 @@ var run = (function (globalObject) {
     }
 
     return {
-      content: [{
-        type: "text",
-        text: lines.join("\n") || "undefined"
-      }],
+      content: [
+        {
+          type: "text",
+          text: lines.join("\n") || "undefined"
+        }
+      ],
       structuredContent: {
         value: jsonValue(result.value),
         output: result.output
@@ -3369,13 +3231,16 @@ var run = (function (globalObject) {
 
     if (!tabId) {
       return {
-        content: [{
-          type: "text",
-          text:
-            "No Safari task tab is currently recording " + exposed.site +
-            ". Open one with browser.tabs.new(), navigate to the site, " +
-            "then call this tool again."
-        }],
+        content: [
+          {
+            type: "text",
+            text:
+              "No Safari task tab is currently recording " +
+              exposed.site +
+              ". Open one with browser.tabs.new(), navigate to the site, " +
+              "then call this tool again."
+          }
+        ],
         isError: true
       };
     }
@@ -3433,8 +3298,12 @@ var run = (function (globalObject) {
   var everydayTools = createEverydayTools({
     beginOperation: stopAllWebmcpRecorders,
     doctor: doctor,
-    release: function () { return browser.release(); },
-    makeTab: function (metadata) { return new SafariTab(metadata); },
+    release: function () {
+      return browser.release();
+    },
+    makeTab: function (metadata) {
+      return new SafariTab(metadata);
+    },
     listTabs: function () {
       ensureSafari26();
       // Unlike the legacy best-effort listing, never hide a window read failure.
@@ -3494,18 +3363,28 @@ var run = (function (globalObject) {
         controlLifecycle.release();
         resetRepl();
         everydayTools.reset();
-        success(message.id, toolResult({
-          value: undefined,
-          output: ["Safari REPL reset."]
-        }));
+        success(
+          message.id,
+          toolResult({
+            value: undefined,
+            output: ["Safari REPL reset."]
+          })
+        );
         return;
       }
 
-      if (everydayTools.definitions.some(function (tool) { return tool.name === name; })) {
+      if (
+        everydayTools.definitions.some(function (tool) {
+          return tool.name === name;
+        })
+      ) {
         var everydayResult;
         everydayOperation = true;
         try {
-          everydayResult = everydayTools.call(name, params.arguments === undefined ? {} : params.arguments);
+          everydayResult = everydayTools.call(
+            name,
+            params.arguments === undefined ? {} : params.arguments
+          );
         } finally {
           everydayOperation = false;
         }
@@ -3525,10 +3404,12 @@ var run = (function (globalObject) {
       throw new Error("Unknown tool: " + name);
     } catch (error) {
       success(message.id, {
-        content: [{
-          type: "text",
-          text: error.message || String(error)
-        }],
+        content: [
+          {
+            type: "text",
+            text: error.message || String(error)
+          }
+        ],
         isError: true
       });
     }

@@ -4,18 +4,10 @@ function tabWindowId(tabId) {
   return match ? match[1] : "";
 }
 
-export function collectTabs(
-  windows,
-  readTabs,
-  describeTab
-) {
+export function collectTabs(windows, readTabs, describeTab) {
   const result = [];
 
-  for (
-    let windowIndex = 0;
-    windowIndex < windows.length;
-    windowIndex++
-  ) {
+  for (let windowIndex = 0; windowIndex < windows.length; windowIndex++) {
     const window = windows[windowIndex];
     let tabs;
 
@@ -30,9 +22,7 @@ export function collectTabs(
     }
 
     for (let tabIndex = 0; tabIndex < tabs.length; tabIndex++) {
-      result.push(
-        describeTab(window, tabs[tabIndex], tabIndex + 1)
-      );
+      result.push(describeTab(window, tabs[tabIndex], tabIndex + 1));
     }
   }
 
@@ -50,11 +40,9 @@ export function findOpenedTabs(before, after) {
     return [];
   }
 
-  const previousFingerprints = new Set(
-    before.map(tabFingerprint)
-  );
-  const candidates = after.filter(tab =>
-    !previousFingerprints.has(tabFingerprint(tab))
+  const previousFingerprints = new Set(before.map(tabFingerprint));
+  const candidates = after.filter(
+    tab => !previousFingerprints.has(tabFingerprint(tab))
   );
 
   return candidates.length === openedCount ? candidates : [];
@@ -99,15 +87,16 @@ function updateTabIdentity(identity, metadata) {
 export function completeTabNavigation(identity, metadata) {
   const targetChanged = String(metadata.id) !== identity.id;
   if (identity.everyday && targetChanged) {
-    throw new Error("stale_tab_handle: original coordinate changed; relist tabs");
+    throw new Error(
+      "stale_tab_handle: original coordinate changed; relist tabs"
+    );
   }
   if (identity.everyday) identity.everydayNavigating = false;
-  const expectedTarget =
-    String(metadata.url || "") === identity.url;
+  const expectedTarget = String(metadata.url || "") === identity.url;
 
   if (
     tabWindowId(metadata.id) !== identity.windowId ||
-    targetChanged && !expectedTarget
+    (targetChanged && !expectedTarget)
   ) {
     throw new Error(
       "stale_tab_handle: navigation target changed " + identity.id
@@ -120,22 +109,37 @@ export function completeTabNavigation(identity, metadata) {
 function everydayTopologyMatches(identity, tabs) {
   const previous = identity.everydayTopology;
   const current = tabs.filter(tab => tabWindowId(tab.id) === identity.windowId);
-  return previous && current.length === previous.length && current.every((tab, index) =>
-    String(tab.id) === previous[index].id && (String(tab.id) === identity.id ||
-      String(tab.url || "") === previous[index].url && String(tab.title || "") === previous[index].title));
+  return (
+    previous &&
+    current.length === previous.length &&
+    current.every(
+      (tab, index) =>
+        String(tab.id) === previous[index].id &&
+        (String(tab.id) === identity.id ||
+          (String(tab.url || "") === previous[index].url &&
+            String(tab.title || "") === previous[index].title))
+    )
+  );
 }
 
 export function resolveTabIdentity(identity, tabs) {
   if (identity.everyday) {
     const current = tabs.find(tab => String(tab.id) === identity.id);
-    if (current && (String(current.url || "") === identity.url && String(current.title || "") === identity.title ||
-        identity.everydayNavigating && everydayTopologyMatches(identity, tabs))) {
+    if (
+      current &&
+      ((String(current.url || "") === identity.url &&
+        String(current.title || "") === identity.title) ||
+        (identity.everydayNavigating &&
+          everydayTopologyMatches(identity, tabs)))
+    ) {
       return updateTabIdentity(identity, current);
     }
-    throw new Error("stale_tab_handle: coordinate or fingerprint changed; relist tabs");
+    throw new Error(
+      "stale_tab_handle: coordinate or fingerprint changed; relist tabs"
+    );
   }
-  const candidates = tabs.filter(tab =>
-    tabWindowId(tab.id) === identity.windowId
+  const candidates = tabs.filter(
+    tab => tabWindowId(tab.id) === identity.windowId
   );
   const current = candidates.find(tab => tab.id === identity.id);
 
@@ -143,8 +147,8 @@ export function resolveTabIdentity(identity, tabs) {
     return updateTabIdentity(identity, current);
   }
 
-  const exact = candidates.filter(tab =>
-    String(tab.url || "") === identity.url
+  const exact = candidates.filter(
+    tab => String(tab.url || "") === identity.url
   );
 
   if (exact.length === 1) {
@@ -160,15 +164,12 @@ export function resolveTabIdentity(identity, tabs) {
   throw new Error("stale_tab_handle: tab not found " + identity.id);
 }
 
-export function resolveTabForUrlWait(
-  identity,
-  tabs,
-  expected,
-  exact
-) {
+export function resolveTabForUrlWait(identity, tabs, expected, exact) {
   if (identity.everyday) {
     if (!everydayTopologyMatches(identity, tabs)) {
-      throw new Error("stale_tab_handle: navigation topology changed; relist tabs");
+      throw new Error(
+        "stale_tab_handle: navigation topology changed; relist tabs"
+      );
     }
     const current = tabs.find(tab => String(tab.id) === identity.id);
     if (current && exact && String(current.url || "") === expected) {
@@ -194,8 +195,8 @@ export function resolveTabForUrlWait(
     return matches(bound) ? bound : null;
   }
 
-  const candidates = tabs.filter(tab =>
-    tabWindowId(tab.id) === identity.windowId && matches(tab)
+  const candidates = tabs.filter(
+    tab => tabWindowId(tab.id) === identity.windowId && matches(tab)
   );
 
   if (candidates.length === 1) {
@@ -203,9 +204,7 @@ export function resolveTabForUrlWait(
   }
 
   if (candidates.length > 1) {
-    throw new Error(
-      "stale_tab_handle: ambiguous URL candidates"
-    );
+    throw new Error("stale_tab_handle: ambiguous URL candidates");
   }
 
   return null;

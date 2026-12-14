@@ -1,10 +1,10 @@
 export function waitForGoogleEditorReady(kind, tab, options) {
-  const method = kind === "docs"
-    ? "googleDocs.editorState"
-    : "googleSheets.editorState";
-  const finalUrlPattern = kind === "docs"
-    ? /^https:\/\/docs\.google\.com\/document(?:\/u\/\d+)?\/d\/[A-Za-z0-9_-]+/i
-    : /^https:\/\/docs\.google\.com\/spreadsheets(?:\/u\/\d+)?\/d\/[A-Za-z0-9_-]+/i;
+  const method =
+    kind === "docs" ? "googleDocs.editorState" : "googleSheets.editorState";
+  const finalUrlPattern =
+    kind === "docs"
+      ? /^https:\/\/docs\.google\.com\/document(?:\/u\/\d+)?\/d\/[A-Za-z0-9_-]+/i
+      : /^https:\/\/docs\.google\.com\/spreadsheets(?:\/u\/\d+)?\/d\/[A-Za-z0-9_-]+/i;
   const now = options.now ?? Date.now;
   const deadline = now() + (options.timeoutMs ?? 30000);
   let lastError = null;
@@ -29,7 +29,7 @@ export function waitForGoogleEditorReady(kind, tab, options) {
 
   throw new Error(
     `google_${kind}_editor_timeout` +
-    (lastError ? `: ${lastError.message}` : "")
+      (lastError ? `: ${lastError.message}` : "")
   );
 }
 
@@ -40,8 +40,7 @@ export function googleSheetsRangeUrl(url, range) {
     ? source.slice(source.indexOf("#") + 1)
     : "";
   const gid =
-    /(?:^|&)gid=([^&]+)/i.exec(hash) ||
-    /[?&]gid=([^&#]+)/i.exec(base);
+    /(?:^|&)gid=([^&]+)/i.exec(hash) || /[?&]gid=([^&#]+)/i.exec(base);
   const value = gid ? decodeURIComponent(gid[1]) : "0";
 
   return (
@@ -58,9 +57,7 @@ export function waitForGoogleSheetsSelection(range, options) {
   while (now() <= deadline) {
     const state = options.inspect();
 
-    if (
-      String(state?.selectionRange || "").toUpperCase() === target
-    ) {
+    if (String(state?.selectionRange || "").toUpperCase() === target) {
       return state;
     }
 

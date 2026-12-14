@@ -39,11 +39,7 @@ test("activating another tab hides the previous indicator first", async () => {
   lifecycle.activate("10:1");
   lifecycle.activate("10:2");
 
-  assert.deepEqual(events, [
-    "show:10:1",
-    "hide:10:1",
-    "show:10:2"
-  ]);
+  assert.deepEqual(events, ["show:10:1", "hide:10:1", "show:10:2"]);
 });
 
 test("releasing control hides the active indicator once", async () => {
@@ -58,50 +54,48 @@ test("releasing control hides the active indicator once", async () => {
 
 test("restores control before a navigation operation returns", async () => {
   const lifecycle = await import(lifecycleModule);
-  const restoreAfterNavigation =
-    lifecycle.restoreControlAfterNavigation;
+  const restoreAfterNavigation = lifecycle.restoreControlAfterNavigation;
   let clock = 0;
   let inspections = 0;
   let restoreAttempts = 0;
   let controlVisible = false;
 
-  const result = typeof restoreAfterNavigation === "function"
-    ? restoreAfterNavigation({
-        initialDocumentId: "document-1",
-        initialUrl: "https://example.com/start",
-        inspect() {
-          inspections++;
+  const result =
+    typeof restoreAfterNavigation === "function"
+      ? restoreAfterNavigation({
+          initialDocumentId: "document-1",
+          initialUrl: "https://example.com/start",
+          inspect() {
+            inspections++;
 
-          if (inspections === 1) {
-            throw new Error("document is being replaced");
-          }
+            if (inspections === 1) {
+              throw new Error("document is being replaced");
+            }
 
-          return {
-            controlVisible,
-            documentId: "document-2",
-            readyState: inspections === 2
-              ? "loading"
-              : "interactive",
-            tabUrl: "https://example.com/next",
-            url: "https://example.com/next"
-          };
-        },
-        now: () => clock,
-        restore() {
-          restoreAttempts++;
+            return {
+              controlVisible,
+              documentId: "document-2",
+              readyState: inspections === 2 ? "loading" : "interactive",
+              tabUrl: "https://example.com/next",
+              url: "https://example.com/next"
+            };
+          },
+          now: () => clock,
+          restore() {
+            restoreAttempts++;
 
-          if (restoreAttempts === 1) {
-            throw new Error("new document is not ready");
-          }
+            if (restoreAttempts === 1) {
+              throw new Error("new document is not ready");
+            }
 
-          controlVisible = true;
-        },
-        sleep(milliseconds) {
-          clock += milliseconds;
-        },
-        timeoutMs: 1000
-      })
-    : null;
+            controlVisible = true;
+          },
+          sleep(milliseconds) {
+            clock += milliseconds;
+          },
+          timeoutMs: 1000
+        })
+      : null;
 
   assert.deepEqual(result, {
     changed: true,
@@ -114,35 +108,35 @@ test("restores control before a navigation operation returns", async () => {
 
 test("does not delay a browser action when its document stays active", async () => {
   const lifecycle = await import(lifecycleModule);
-  const restoreAfterNavigation =
-    lifecycle.restoreControlAfterNavigation;
+  const restoreAfterNavigation = lifecycle.restoreControlAfterNavigation;
   let clock = 0;
   let restores = 0;
 
-  const result = typeof restoreAfterNavigation === "function"
-    ? restoreAfterNavigation({
-        changeTimeoutMs: 100,
-        initialDocumentId: "document-1",
-        initialUrl: "https://example.com/start",
-        inspect() {
-          return {
-            controlVisible: true,
-            documentId: "document-1",
-            readyState: "complete",
-            tabUrl: "https://example.com/start",
-            url: "https://example.com/start"
-          };
-        },
-        now: () => clock,
-        restore() {
-          restores++;
-        },
-        sleep(milliseconds) {
-          clock += milliseconds;
-        },
-        timeoutMs: 1000
-      })
-    : null;
+  const result =
+    typeof restoreAfterNavigation === "function"
+      ? restoreAfterNavigation({
+          changeTimeoutMs: 100,
+          initialDocumentId: "document-1",
+          initialUrl: "https://example.com/start",
+          inspect() {
+            return {
+              controlVisible: true,
+              documentId: "document-1",
+              readyState: "complete",
+              tabUrl: "https://example.com/start",
+              url: "https://example.com/start"
+            };
+          },
+          now: () => clock,
+          restore() {
+            restores++;
+          },
+          sleep(milliseconds) {
+            clock += milliseconds;
+          },
+          timeoutMs: 1000
+        })
+      : null;
 
   assert.deepEqual(result, {
     changed: false,
@@ -155,33 +149,33 @@ test("does not delay a browser action when its document stays active", async () 
 
 test("restores an indicator removed from the current document", async () => {
   const lifecycle = await import(lifecycleModule);
-  const restoreAfterNavigation =
-    lifecycle.restoreControlAfterNavigation;
+  const restoreAfterNavigation = lifecycle.restoreControlAfterNavigation;
   let controlVisible = false;
   let restores = 0;
 
-  const result = typeof restoreAfterNavigation === "function"
-    ? restoreAfterNavigation({
-        initialDocumentId: "document-1",
-        initialUrl: "https://example.com/start",
-        inspect() {
-          return {
-            controlVisible,
-            documentId: "document-1",
-            readyState: "complete",
-            tabUrl: "https://example.com/start",
-            url: "https://example.com/start"
-          };
-        },
-        now: () => 0,
-        restore() {
-          restores++;
-          controlVisible = true;
-        },
-        sleep() {},
-        timeoutMs: 1000
-      })
-    : null;
+  const result =
+    typeof restoreAfterNavigation === "function"
+      ? restoreAfterNavigation({
+          initialDocumentId: "document-1",
+          initialUrl: "https://example.com/start",
+          inspect() {
+            return {
+              controlVisible,
+              documentId: "document-1",
+              readyState: "complete",
+              tabUrl: "https://example.com/start",
+              url: "https://example.com/start"
+            };
+          },
+          now: () => 0,
+          restore() {
+            restores++;
+            controlVisible = true;
+          },
+          sleep() {},
+          timeoutMs: 1000
+        })
+      : null;
 
   assert.deepEqual(result, {
     changed: false,
@@ -194,8 +188,7 @@ test("restores an indicator removed from the current document", async () => {
 
 test("returns a pending transition instead of misreporting a slow navigation", async () => {
   const lifecycle = await import(lifecycleModule);
-  const restoreAfterNavigation =
-    lifecycle.restoreControlAfterNavigation;
+  const restoreAfterNavigation = lifecycle.restoreControlAfterNavigation;
   let clock = 0;
 
   const result = restoreAfterNavigation({
@@ -230,8 +223,7 @@ test("returns a pending transition instead of misreporting a slow navigation", a
 
 test("reports same-document URL changes after JavaScript navigation", async () => {
   const lifecycle = await import(lifecycleModule);
-  const restoreAfterNavigation =
-    lifecycle.restoreControlAfterNavigation;
+  const restoreAfterNavigation = lifecycle.restoreControlAfterNavigation;
 
   const result = restoreAfterNavigation({
     initialDocumentId: "document-1",
@@ -346,31 +338,66 @@ test("does not settle a load while the redirected document is replacing", async 
     state: "complete"
   });
 
-  assert.equal(settler.observe({
-    documentId: "old-document",
-    navigationPending: true,
-    readyState: "complete",
-    url: "https://example.com/final"
-  }, "https://example.com/final", 0), false);
-  assert.equal(settler.observe({
-    documentId: "old-document",
-    navigationPending: true,
-    readyState: "complete",
-    url: "https://example.com/final"
-  }, "https://example.com/final", 150), false);
-  assert.equal(settler.observe({
-    documentId: "final-document",
-    readyState: "loading",
-    url: "https://example.com/final"
-  }, "https://example.com/final", 50), false);
-  assert.equal(settler.observe({
-    documentId: "final-document",
-    readyState: "complete",
-    url: "https://example.com/final"
-  }, "https://example.com/final", 100), false);
-  assert.equal(settler.observe({
-    documentId: "final-document",
-    readyState: "complete",
-    url: "https://example.com/final"
-  }, "https://example.com/final", 200), true);
+  assert.equal(
+    settler.observe(
+      {
+        documentId: "old-document",
+        navigationPending: true,
+        readyState: "complete",
+        url: "https://example.com/final"
+      },
+      "https://example.com/final",
+      0
+    ),
+    false
+  );
+  assert.equal(
+    settler.observe(
+      {
+        documentId: "old-document",
+        navigationPending: true,
+        readyState: "complete",
+        url: "https://example.com/final"
+      },
+      "https://example.com/final",
+      150
+    ),
+    false
+  );
+  assert.equal(
+    settler.observe(
+      {
+        documentId: "final-document",
+        readyState: "loading",
+        url: "https://example.com/final"
+      },
+      "https://example.com/final",
+      50
+    ),
+    false
+  );
+  assert.equal(
+    settler.observe(
+      {
+        documentId: "final-document",
+        readyState: "complete",
+        url: "https://example.com/final"
+      },
+      "https://example.com/final",
+      100
+    ),
+    false
+  );
+  assert.equal(
+    settler.observe(
+      {
+        documentId: "final-document",
+        readyState: "complete",
+        url: "https://example.com/final"
+      },
+      "https://example.com/final",
+      200
+    ),
+    true
+  );
 });
