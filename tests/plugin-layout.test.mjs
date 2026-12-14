@@ -51,7 +51,8 @@ test("Claude and Codex publish one MCP configuration source", async () => {
 });
 
 test("client MCP configurations start the bundled JXA server", async () => {
-  const sharedLauncher = "plugin_root=$CLAUDE_PLUGIN_ROOT; if [ -z \"$plugin_root\" ]; then plugin_root=$PWD; fi; exec /usr/bin/osascript -l JavaScript \"$plugin_root/dist/safari-repl.jxa.js\"";
+  const sharedLauncher =
+    'plugin_root=$CLAUDE_PLUGIN_ROOT; if [ -z "$plugin_root" ]; then plugin_root=$PWD; fi; exec /usr/bin/osascript -l JavaScript "$plugin_root/dist/safari-repl.jxa.js"';
   const configurations = [
     {
       path: ".mcp.json",
@@ -61,11 +62,7 @@ test("client MCP configurations start the bundled JXA server", async () => {
     {
       path: "copilot.mcp.json",
       command: "/usr/bin/osascript",
-      args: [
-        "-l",
-        "JavaScript",
-        "${PLUGIN_ROOT}/dist/safari-repl.jxa.js"
-      ]
+      args: ["-l", "JavaScript", "${PLUGIN_ROOT}/dist/safari-repl.jxa.js"]
     },
     {
       path: "cursor.mcp.json",
@@ -88,24 +85,13 @@ test("client MCP configurations start the bundled JXA server", async () => {
   }
 
   const codex = await readJson(".mcp.json");
-  assert.equal(
-    codex.mcpServers["safari-browser-use"].cwd,
-    "."
-  );
+  assert.equal(codex.mcpServers["safari-browser-use"].cwd, ".");
 
   const copilot = await readJson("copilot.mcp.json");
-  assert.deepEqual(
-    copilot.mcpServers["safari-browser-use"].tools,
-    ["*"]
-  );
+  assert.deepEqual(copilot.mcpServers["safari-browser-use"].tools, ["*"]);
 
-  await access(new URL(
-    "dist/safari-repl.jxa.js",
-    pluginRoot
-  ));
-  await assert.rejects(
-    access(new URL("dist/server.jxa.js", pluginRoot))
-  );
+  await access(new URL("dist/safari-repl.jxa.js", pluginRoot));
+  await assert.rejects(access(new URL("dist/server.jxa.js", pluginRoot)));
 });
 
 test("the Claude marketplace publishes the shared plugin directory", async () => {
@@ -115,13 +101,18 @@ test("the Claude marketplace publishes the shared plugin directory", async () =>
 
   assert.equal(marketplace.name, "citrolabs");
   assert.match(marketplace.description, /Safari 26/);
-  assert.deepEqual(marketplace.plugins.map(plugin => ({
-    name: plugin.name,
-    source: plugin.source
-  })), [{
-    name: "safari-browser-use",
-    source: "./plugins/safari-browser-use"
-  }]);
+  assert.deepEqual(
+    marketplace.plugins.map(plugin => ({
+      name: plugin.name,
+      source: plugin.source
+    })),
+    [
+      {
+        name: "safari-browser-use",
+        source: "./plugins/safari-browser-use"
+      }
+    ]
+  );
 });
 
 test("the Codex marketplace uses the public publisher name", async () => {
@@ -134,44 +125,43 @@ test("the Codex marketplace uses the public publisher name", async () => {
 });
 
 test("GitHub Copilot and Cursor marketplaces publish the shared plugin directory", async () => {
-  const copilot = await readRepositoryJson(
-    ".github/plugin/marketplace.json"
-  );
+  const copilot = await readRepositoryJson(".github/plugin/marketplace.json");
   assert.equal(copilot.name, "citrolabs");
-  assert.deepEqual(copilot.plugins.map(plugin => ({
-    name: plugin.name,
-    source: plugin.source,
-    version: plugin.version
-  })), [{
-    name: "safari-browser-use",
-    source: "./plugins/safari-browser-use",
-    version: "0.1.2-20260904"
-  }]);
-
-  const cursor = await readRepositoryJson(
-    ".cursor-plugin/marketplace.json"
+  assert.deepEqual(
+    copilot.plugins.map(plugin => ({
+      name: plugin.name,
+      source: plugin.source,
+      version: plugin.version
+    })),
+    [
+      {
+        name: "safari-browser-use",
+        source: "./plugins/safari-browser-use",
+        version: "0.1.2-20260904"
+      }
+    ]
   );
+
+  const cursor = await readRepositoryJson(".cursor-plugin/marketplace.json");
   assert.equal(cursor.name, "citrolabs");
-  assert.deepEqual(cursor.plugins.map(plugin => ({
-    name: plugin.name,
-    source: plugin.source
-  })), [{
-    name: "safari-browser-use",
-    source: "./plugins/safari-browser-use"
-  }]);
+  assert.deepEqual(
+    cursor.plugins.map(plugin => ({
+      name: plugin.name,
+      source: plugin.source
+    })),
+    [
+      {
+        name: "safari-browser-use",
+        source: "./plugins/safari-browser-use"
+      }
+    ]
+  );
 });
 
 test("repository installation guide covers every supported client", async () => {
-  const readme = await readFile(
-    new URL("README.md", repositoryRoot),
-    "utf8"
-  );
-  const pluginOption = readme.indexOf(
-    "### 1. Plugin — one-line prompt"
-  );
-  const skillOption = readme.indexOf(
-    "### 2. Skill — one-line command"
-  );
+  const readme = await readFile(new URL("README.md", repositoryRoot), "utf8");
+  const pluginOption = readme.indexOf("### 1. Plugin — one-line prompt");
+  const skillOption = readme.indexOf("### 2. Skill — one-line command");
 
   assert.ok(pluginOption >= 0);
   assert.ok(skillOption > pluginOption);
@@ -180,18 +170,12 @@ test("repository installation guide covers every supported client", async () => 
     readme,
     /codex plugin marketplace add citrolabs\/safari-browser-use/
   );
-  assert.match(
-    readme,
-    /codex plugin add safari-browser-use@citrolabs/
-  );
+  assert.match(readme, /codex plugin add safari-browser-use@citrolabs/);
   assert.match(
     readme,
     /claude plugin marketplace add citrolabs\/safari-browser-use/
   );
-  assert.match(
-    readme,
-    /claude plugin install safari-browser-use@citrolabs/
-  );
+  assert.match(readme, /claude plugin install safari-browser-use@citrolabs/);
   assert.match(
     readme,
     /copilot plugin install citrolabs\/safari-browser-use:plugins\/safari-browser-use/
@@ -202,10 +186,7 @@ test("repository installation guide covers every supported client", async () => 
     readme,
     /npx skills add citrolabs\/safari-browser-use --skill control-safari -g/
   );
-  assert.match(
-    readme,
-    /agents that do not support plugins/i
-  );
+  assert.match(readme, /agents that do not support plugins/i);
   assert.match(readme, /Skill-only/i);
   assert.doesNotMatch(readme, /\bPi\b/);
   assert.doesNotMatch(readme, /\bpi install\b/);
@@ -249,10 +230,7 @@ test("skill uses Apple Events without an extension bridge", async () => {
 
 test("runtime guide only selects a user tab when explicitly requested", async () => {
   const guide = await readFile(
-    new URL(
-      "server/src/documentation.md",
-      pluginRoot
-    ),
+    new URL("server/src/documentation.md", pluginRoot),
     "utf8"
   );
 
@@ -262,18 +240,12 @@ test("runtime guide only selects a user tab when explicitly requested", async ()
     /Only use `browser\.tabs\.selected\(\)`.*explicitly asks.*current tab/is
   );
   assert.match(guide, /Do not inspect an unrelated current tab/i);
-  assert.doesNotMatch(
-    guide,
-    /current tab or provides no target/i
-  );
+  assert.doesNotMatch(guide, /current tab or provides no target/i);
 });
 
 test("runtime guide creates task-owned tabs instead of reusing user tabs by default", async () => {
   const guide = await readFile(
-    new URL(
-      "server/src/documentation.md",
-      pluginRoot
-    ),
+    new URL("server/src/documentation.md", pluginRoot),
     "utf8"
   );
 
@@ -286,32 +258,20 @@ test("runtime guide creates task-owned tabs instead of reusing user tabs by defa
     guide,
     /different (?:websites|sites).*separate\s+task-owned tabs/is
   );
-  assert.match(
-    guide,
-    /same (?:website|site).*same task-owned tab/is
-  );
-  assert.doesNotMatch(
-    guide,
-    /Prefer operating an already-open tab/
-  );
+  assert.match(guide, /same (?:website|site).*same task-owned tab/is);
+  assert.doesNotMatch(guide, /Prefer operating an already-open tab/);
 });
 
 test("Codex prompts create a task tab unless reuse is explicitly requested", async () => {
   const agent = await readFile(
-    new URL(
-      "skills/control-safari/agents/openai.yaml",
-      pluginRoot
-    ),
+    new URL("skills/control-safari/agents/openai.yaml", pluginRoot),
     "utf8"
   );
   const manifest = await readJson(".codex-plugin/plugin.json");
 
   assert.match(agent, /new task tab by default/i);
   assert.match(agent, /only reuse.*when I explicitly request/i);
-  assert.match(
-    manifest.interface.defaultPrompt,
-    /new task tab by default/i
-  );
+  assert.match(manifest.interface.defaultPrompt, /new task tab by default/i);
   assert.match(
     manifest.interface.defaultPrompt,
     /only reuse.*when I explicitly request/i
@@ -367,10 +327,7 @@ test("navigation docs prefer state waits and stable tab recovery", async () => {
   assert.match(guide, /stale_tab_handle/);
   assert.match(guide, /href.*localized text/is);
   assert.match(guide, /automatically reacquire/i);
-  assert.match(
-    guide,
-    /same browser\s+call.*restore.*control indicator/is
-  );
+  assert.match(guide, /same browser\s+call.*restore.*control indicator/is);
 });
 
 test("runtime guide documents bounded virtualized-list collection", async () => {
@@ -396,10 +353,7 @@ test("runtime guide prevents unmanaged file chooser dialogs", async () => {
   );
 
   assert.match(guide, /uploadFiles/);
-  assert.match(
-    guide,
-    /never click.*upload.*before.*uploadFiles/is
-  );
+  assert.match(guide, /never click.*upload.*before.*uploadFiles/is);
   assert.match(guide, /dynamic.*file input/is);
   assert.match(guide, /system file chooser/i);
 });
@@ -407,14 +361,8 @@ test("runtime guide prevents unmanaged file chooser dialogs", async () => {
 test("control indicator docs describe only the page overlay", async () => {
   const documents = await Promise.all([
     readFile(new URL("README.md", repositoryRoot), "utf8"),
-    readFile(
-      new URL("skills/control-safari/SKILL.md", pluginRoot),
-      "utf8"
-    ),
-    readFile(
-      new URL("server/src/documentation.md", pluginRoot),
-      "utf8"
-    )
+    readFile(new URL("skills/control-safari/SKILL.md", pluginRoot), "utf8"),
+    readFile(new URL("server/src/documentation.md", pluginRoot), "utf8")
   ]);
 
   for (const document of documents) {
@@ -427,24 +375,12 @@ test("control indicator docs describe only the page overlay", async () => {
 
 test("control indicator inactivity lease is 60 seconds", async () => {
   const [template, pageRuntime, ...documents] = await Promise.all([
-    readFile(
-      new URL("server/src/jxa-server.template.js", pluginRoot),
-      "utf8"
-    ),
-    readFile(
-      new URL("server/src/page-runtime.mjs", pluginRoot),
-      "utf8"
-    ),
+    readFile(new URL("server/src/jxa-server.template.js", pluginRoot), "utf8"),
+    readFile(new URL("server/src/page-runtime.mjs", pluginRoot), "utf8"),
     readFile(new URL("README.md", repositoryRoot), "utf8"),
+    readFile(new URL("server/src/documentation.md", pluginRoot), "utf8"),
     readFile(
-      new URL("server/src/documentation.md", pluginRoot),
-      "utf8"
-    ),
-    readFile(
-      new URL(
-        "server/src/documentation-troubleshooting.md",
-        pluginRoot
-      ),
+      new URL("server/src/documentation-troubleshooting.md", pluginRoot),
       "utf8"
     )
   ]);
@@ -489,10 +425,7 @@ test("troubleshooting is a runtime documentation topic source", async () => {
 });
 
 test("repository quick start describes a zero-dependency synchronous REPL", async () => {
-  const readme = await readFile(
-    new URL("README.md", repositoryRoot),
-    "utf8"
-  );
+  const readme = await readFile(new URL("README.md", repositoryRoot), "utf8");
 
   assert.match(readme, /does not require Node\.js/i);
   assert.match(readme, /synchronous/i);

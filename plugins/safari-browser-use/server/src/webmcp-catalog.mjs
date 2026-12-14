@@ -17,25 +17,71 @@ export const WEBMCP_LIMITS = Object.freeze({
 });
 
 const STATIC_EXTENSIONS = new Set([
-  "js", "mjs", "cjs", "css", "map",
-  "png", "jpg", "jpeg", "gif", "svg", "webp", "avif", "ico", "bmp",
-  "woff", "woff2", "ttf", "otf", "eot",
-  "mp3", "mp4", "webm", "ogg", "wav", "m3u8", "ts",
-  "pdf", "zip", "wasm", "html", "htm", "xml", "txt"
+  "js",
+  "mjs",
+  "cjs",
+  "css",
+  "map",
+  "png",
+  "jpg",
+  "jpeg",
+  "gif",
+  "svg",
+  "webp",
+  "avif",
+  "ico",
+  "bmp",
+  "woff",
+  "woff2",
+  "ttf",
+  "otf",
+  "eot",
+  "mp3",
+  "mp4",
+  "webm",
+  "ogg",
+  "wav",
+  "m3u8",
+  "ts",
+  "pdf",
+  "zip",
+  "wasm",
+  "html",
+  "htm",
+  "xml",
+  "txt"
 ]);
-
 
 // Second-level public suffixes where "last two labels" would merge
 // unrelated sites. Kept deliberately small; extend as needed.
 const SECOND_LEVEL_SUFFIXES = new Set([
-  "co.uk", "org.uk", "ac.uk", "gov.uk",
-  "com.cn", "net.cn", "org.cn", "gov.cn", "edu.cn",
-  "com.au", "net.au", "org.au",
-  "co.jp", "ne.jp", "or.jp",
-  "co.kr", "or.kr",
-  "com.hk", "com.tw", "com.sg", "com.br", "com.mx",
-  "co.in", "co.nz", "co.za",
-  "com.tr", "com.ar"
+  "co.uk",
+  "org.uk",
+  "ac.uk",
+  "gov.uk",
+  "com.cn",
+  "net.cn",
+  "org.cn",
+  "gov.cn",
+  "edu.cn",
+  "com.au",
+  "net.au",
+  "org.au",
+  "co.jp",
+  "ne.jp",
+  "or.jp",
+  "co.kr",
+  "or.kr",
+  "com.hk",
+  "com.tw",
+  "com.sg",
+  "com.br",
+  "com.mx",
+  "co.in",
+  "co.nz",
+  "co.za",
+  "com.tr",
+  "com.ar"
 ]);
 
 export function isJsonish(contentType) {
@@ -60,20 +106,24 @@ export function parseQuery(search) {
     return [];
   }
 
-  return trimmed.split("&").filter(Boolean).map(pair => {
-    const separator = pair.indexOf("=");
-    return separator === -1
-      ? [decodeQueryComponent(pair), ""]
-      : [
-          decodeQueryComponent(pair.slice(0, separator)),
-          decodeQueryComponent(pair.slice(separator + 1))
-        ];
-  });
+  return trimmed
+    .split("&")
+    .filter(Boolean)
+    .map(pair => {
+      const separator = pair.indexOf("=");
+      return separator === -1
+        ? [decodeQueryComponent(pair), ""]
+        : [
+            decodeQueryComponent(pair.slice(0, separator)),
+            decodeQueryComponent(pair.slice(separator + 1))
+          ];
+    });
 }
 
 export function formatQuery(entries) {
-  const parts = entries.map(([name, value]) =>
-    encodeURIComponent(name) + "=" + encodeURIComponent(value)
+  const parts = entries.map(
+    ([name, value]) =>
+      encodeURIComponent(name) + "=" + encodeURIComponent(value)
   );
   return parts.length === 0 ? "" : "?" + parts.join("&");
 }
@@ -177,8 +227,7 @@ export function shouldKeep(capture) {
   }
 
   return (
-    capture.requestBody !== undefined &&
-    isJsonish(capture.requestContentType)
+    capture.requestBody !== undefined && isJsonish(capture.requestContentType)
   );
 }
 
@@ -215,9 +264,7 @@ function classifySegment(segment) {
 }
 
 function singularize(word) {
-  return word.length > 3 && word.endsWith("s")
-    ? word.slice(0, -1)
-    : word;
+  return word.length > 3 && word.endsWith("s") ? word.slice(0, -1) : word;
 }
 
 function paramNameFor(previousLiteral) {
@@ -248,8 +295,7 @@ export function templatePath(pathname) {
     }
 
     const isGraphqlQueryId =
-      previousLiteral?.toLowerCase() === "graphql" &&
-      index < lastNonEmpty;
+      previousLiteral?.toLowerCase() === "graphql" && index < lastNonEmpty;
     const kind = isGraphqlQueryId ? "hash" : classifySegment(segment);
 
     if (kind === null) {
@@ -257,9 +303,7 @@ export function templatePath(pathname) {
       return segment;
     }
 
-    let name = isGraphqlQueryId
-      ? "queryId"
-      : paramNameFor(previousLiteral);
+    let name = isGraphqlQueryId ? "queryId" : paramNameFor(previousLiteral);
 
     if (usedNames.has(name)) {
       let suffix = 2;
@@ -362,9 +406,7 @@ export function mergeSchemas(a, b) {
 
   if (a.type !== b.type) {
     const numeric = new Set(["integer", "number"]);
-    return numeric.has(a.type) && numeric.has(b.type)
-      ? { type: "number" }
-      : {};
+    return numeric.has(a.type) && numeric.has(b.type) ? { type: "number" } : {};
   }
 
   if (a.type === "object") {
@@ -377,9 +419,8 @@ export function mergeSchemas(a, b) {
     for (const key of keys) {
       const left = a.properties?.[key];
       const right = b.properties?.[key];
-      properties[key] = left && right
-        ? mergeSchemas(left, right)
-        : { ...(left ?? right) };
+      properties[key] =
+        left && right ? mergeSchemas(left, right) : { ...(left ?? right) };
     }
 
     const required = (a.required ?? []).filter(key =>
@@ -436,7 +477,9 @@ export function toolNameFor(method, template, gqlOperation, existingNames) {
   let base;
 
   if (gqlOperation) {
-    base = sanitize(`${method.toLowerCase()}_graphql_${snakeCase(gqlOperation)}`);
+    base = sanitize(
+      `${method.toLowerCase()}_graphql_${snakeCase(gqlOperation)}`
+    );
   } else {
     const literals = String(template)
       .split("/")
@@ -477,7 +520,7 @@ export function buildDescription(endpoint, host) {
   if (endpoint.gqlOperation) {
     parts.push(
       `GraphQL operation "${endpoint.gqlOperation}" via ` +
-      `${endpoint.method} ${endpoint.templatePath} on ${host}.`
+        `${endpoint.method} ${endpoint.templatePath} on ${host}.`
     );
   } else {
     parts.push(`${endpoint.method} ${endpoint.templatePath} on ${host}.`);
@@ -492,9 +535,8 @@ export function buildDescription(endpoint, host) {
   const sample = endpoint.samples[endpoint.samples.length - 1];
 
   if (sample?.body) {
-    const snippet = sample.body.length > 200
-      ? sample.body.slice(0, 200) + "…"
-      : sample.body;
+    const snippet =
+      sample.body.length > 200 ? sample.body.slice(0, 200) + "…" : sample.body;
     parts.push(`Returns JSON like: ${snippet}`);
   }
 
@@ -530,7 +572,8 @@ export function redactRecord(record, options = {}) {
       out[name] = REDACTED;
     } else if (typeof value === "string" && value.length > maxLength) {
       out[name] =
-        value.slice(0, maxLength) + `…(${value.length} chars, replayed in full)`;
+        value.slice(0, maxLength) +
+        `…(${value.length} chars, replayed in full)`;
     } else {
       out[name] = value;
     }
@@ -655,8 +698,9 @@ export function mergeCapture(siteData, capture) {
     const keys = Object.keys(siteData.endpoints);
 
     if (keys.length >= WEBMCP_LIMITS.maxEndpointsPerSite) {
-      const oldest = Object.values(siteData.endpoints)
-        .sort((a, b) => a.lastSeen - b.lastSeen)[0];
+      const oldest = Object.values(siteData.endpoints).sort(
+        (a, b) => a.lastSeen - b.lastSeen
+      )[0];
 
       if (oldest) {
         delete siteData.endpoints[oldest.key];
@@ -722,9 +766,10 @@ export function mergeCapture(siteData, capture) {
     try {
       const parsed = JSON.parse(capture.requestBody);
       const schema = inferSchema(parsed);
-      endpoint.bodySchema = endpoint.bodySchema === undefined
-        ? schema
-        : mergeSchemas(endpoint.bodySchema, schema);
+      endpoint.bodySchema =
+        endpoint.bodySchema === undefined
+          ? schema
+          : mergeSchemas(endpoint.bodySchema, schema);
       endpoint.bodySeenCount += 1;
       endpoint.lastBody = capture.requestBody;
     } catch (error) {
@@ -877,7 +922,9 @@ function paramDefaults(endpoint, queryParams) {
 }
 
 export function isFirstParty(site, host) {
-  const hostname = String(host || "").replace(/:\d+$/, "").toLowerCase();
+  const hostname = String(host || "")
+    .replace(/:\d+$/, "")
+    .toLowerCase();
   return hostname === site || hostname.endsWith("." + site);
 }
 
@@ -908,7 +955,9 @@ function largestArrayLength(value, depth = 0) {
   }
 
   let best = Array.isArray(value) ? value.length : 0;
-  const children = Array.isArray(value) ? value.slice(0, 20) : Object.values(value);
+  const children = Array.isArray(value)
+    ? value.slice(0, 20)
+    : Object.values(value);
 
   for (const child of children) {
     best = Math.max(best, largestArrayLength(child, depth + 1));
@@ -923,9 +972,11 @@ function countKeys(value, depth = 0) {
   }
 
   const own = Array.isArray(value) ? 0 : Object.keys(value).length;
-  return own + Object.values(value).slice(0, 20).reduce(
-    (sum, child) => sum + countKeys(child, depth + 1),
-    0
+  return (
+    own +
+    Object.values(value)
+      .slice(0, 20)
+      .reduce((sum, child) => sum + countKeys(child, depth + 1), 0)
   );
 }
 
@@ -951,7 +1002,8 @@ export function scoreEndpoint(site, endpoint) {
     reasons.push("third-party");
   }
 
-  const fullLength = endpoint.samples[endpoint.samples.length - 1]?.fullLength ?? size;
+  const fullLength =
+    endpoint.samples[endpoint.samples.length - 1]?.fullLength ?? size;
 
   if (endpoint.samples.length === 0 && endpoint.observationCount > 0) {
     score -= 2;
@@ -1004,7 +1056,8 @@ export function scoreEndpoint(site, endpoint) {
 
   // data: read + first-party + evidence of a list or a large body.
   // config: readable but small. noise: acknowledgements and telemetry.
-  const tier = endpoint.tierOverride ||
+  const tier =
+    endpoint.tierOverride ||
     (score >= 5 ? "data" : score >= 1 ? "config" : "noise");
 
   return { score, tier, reasons };
@@ -1126,13 +1179,14 @@ export function formatSuggestions(suggestions) {
     return "";
   }
 
-  const lines = suggestions.map(s =>
-    `# webmcp: ${s.readOnly ? "" : "[write] "}${s.name} (${s.method} ${s.templatePath}) ` +
-    `matched ${s.matched}/${s.of} visible texts` +
-    (s.items ? `, returns ${s.items} items` : "") +
-    (s.readOnly
-      ? ` → tab.webmcp.callTool("${s.name}") returns this data in one call`
-      : " → needs user confirmation before replay")
+  const lines = suggestions.map(
+    s =>
+      `# webmcp: ${s.readOnly ? "" : "[write] "}${s.name} (${s.method} ${s.templatePath}) ` +
+      `matched ${s.matched}/${s.of} visible texts` +
+      (s.items ? `, returns ${s.items} items` : "") +
+      (s.readOnly
+        ? ` → tab.webmcp.callTool("${s.name}") returns this data in one call`
+        : " → needs user confirmation before replay")
   );
 
   return lines.join("\n");
@@ -1179,7 +1233,10 @@ export function skeletonFor(site, siteData, now = Date.now()) {
         const observed = endpoint.observationCount > 0;
         const rating = observed
           ? scoreEndpoint(site, endpoint)
-          : { score: endpoint.rememberedScore ?? 0, tier: endpoint.rememberedTier || "config" };
+          : {
+              score: endpoint.rememberedScore ?? 0,
+              tier: endpoint.rememberedTier || "config"
+            };
         const { score, tier } = rating;
         return {
           key: endpoint.key,
@@ -1195,7 +1252,9 @@ export function skeletonFor(site, siteData, now = Date.now()) {
           tier,
           tierOverride: endpoint.tierOverride,
           readOnlyOverride: endpoint.readOnlyOverride,
-          description: endpoint.descriptionEdited ? endpoint.description : undefined,
+          description: endpoint.descriptionEdited
+            ? endpoint.description
+            : undefined,
           lastSeen: endpoint.lastSeen,
           sessions: (endpoint.sessions || 0) + (observed ? 1 : 0)
         };
@@ -1277,10 +1336,16 @@ export function applySkeleton(siteData, skeleton) {
 // --- Dynamic MCP tools ------------------------------------------------------
 
 export function dynamicToolName(site, toolName) {
-  const siteSlug = String(site).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  const siteSlug = String(site)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_|_$/g, "");
   const base = `web__${siteSlug}__`;
   const room = Math.max(8, 64 - base.length);
-  return (base + String(toolName).slice(0, room)).replace(/[^a-zA-Z0-9_-]/g, "_");
+  return (base + String(toolName).slice(0, room)).replace(
+    /[^a-zA-Z0-9_-]/g,
+    "_"
+  );
 }
 
 export function toMcpTool(site, endpoint) {
@@ -1291,7 +1356,7 @@ export function toMcpTool(site, endpoint) {
     items: { type: "string" },
     description:
       "Optional dot paths to return instead of the whole body, e.g. " +
-      "[\"data.items[*].title\"]. Use it to keep results small."
+      '["data.items[*].title"]. Use it to keep results small.'
   };
 
   return {
@@ -1382,7 +1447,8 @@ export function toDescriptor(site, endpoint, options = {}) {
       score: rating.score,
       params: Object.keys(inputSchema.properties),
       observationCount: endpoint.observationCount,
-      remembered: endpoint.observationCount === 0 && endpoint.remembered === true
+      remembered:
+        endpoint.observationCount === 0 && endpoint.remembered === true
     };
   }
 
@@ -1435,14 +1501,19 @@ export function toExportDescriptor(site, endpoint) {
     descriptor.inputSchema.properties
   )) {
     const { example, ...rest } = schema;
-    properties[name] = name === "body" && example !== undefined
-      ? { ...rest, example: redactRecord(
-          typeof example === "object" && example !== null &&
-          !Array.isArray(example)
-            ? example
-            : {}
-        ) }
-      : rest;
+    properties[name] =
+      name === "body" && example !== undefined
+        ? {
+            ...rest,
+            example: redactRecord(
+              typeof example === "object" &&
+                example !== null &&
+                !Array.isArray(example)
+                ? example
+                : {}
+            )
+          }
+        : rest;
   }
 
   return {
@@ -1582,15 +1653,19 @@ export function createWebmcpStore(now = Date.now) {
 
     return Object.values(data.endpoints)
       .map(endpoint => ({ endpoint, rating: scoreEndpoint(site, endpoint) }))
-      .filter(({ endpoint, rating }) =>
-        options.all === true ||
-        (rating.tier !== "noise" &&
-          (endpoint.observationCount > 0 || options.includeRemembered === true))
+      .filter(
+        ({ endpoint, rating }) =>
+          options.all === true ||
+          (rating.tier !== "noise" &&
+            (endpoint.observationCount > 0 ||
+              options.includeRemembered === true))
       )
-      .sort((a, b) =>
-        Number(b.endpoint.observationCount > 0) - Number(a.endpoint.observationCount > 0) ||
-        b.rating.score - a.rating.score ||
-        b.endpoint.lastSeen - a.endpoint.lastSeen
+      .sort(
+        (a, b) =>
+          Number(b.endpoint.observationCount > 0) -
+            Number(a.endpoint.observationCount > 0) ||
+          b.rating.score - a.rating.score ||
+          b.endpoint.lastSeen - a.endpoint.lastSeen
       )
       .map(({ endpoint }) => endpoint);
   }
@@ -1702,9 +1777,10 @@ export function createWebmcpStore(now = Date.now) {
     // data-bearing. Capped so a busy site cannot flood the tool list.
     exposable(site, limit = 40) {
       return sortedEndpoints(site)
-        .filter(endpoint =>
-          isReadOnlyEndpoint(endpoint) &&
-          scoreEndpoint(site, endpoint).tier === "data"
+        .filter(
+          endpoint =>
+            isReadOnlyEndpoint(endpoint) &&
+            scoreEndpoint(site, endpoint).tier === "data"
         )
         .slice(0, limit);
     },
@@ -1759,10 +1835,11 @@ export function createWebmcpStore(now = Date.now) {
       }
 
       return Object.values(data.endpoints)
-        .filter(endpoint =>
-          endpoint.observationCount === 0 &&
-          typeof endpoint.probeUrl === "string" &&
-          endpoint.rememberedTier !== "noise"
+        .filter(
+          endpoint =>
+            endpoint.observationCount === 0 &&
+            typeof endpoint.probeUrl === "string" &&
+            endpoint.rememberedTier !== "noise"
         )
         .sort((a, b) => (b.rememberedScore || 0) - (a.rememberedScore || 0))
         .slice(0, limit)
@@ -1771,7 +1848,10 @@ export function createWebmcpStore(now = Date.now) {
 
     // Signature of the exposable tool set, for tools/list_changed.
     exposureSignature(limit = 40) {
-      return this.mcpTools(limit).map(entry => entry.tool.name).sort().join("\n");
+      return this.mcpTools(limit)
+        .map(entry => entry.tool.name)
+        .sort()
+        .join("\n");
     },
 
     describe(site, name) {

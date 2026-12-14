@@ -1,5 +1,4 @@
-const googleAccountsUrl =
-  "https://accounts.google.com/SignOutOptions?hl=en";
+const googleAccountsUrl = "https://accounts.google.com/SignOutOptions?hl=en";
 
 export function loadTemporaryPageSource(url, options) {
   const tab = options.open(url);
@@ -12,10 +11,8 @@ export function loadTemporaryPageSource(url, options) {
         const state = options.inspect(tab);
         const loaded =
           /^https?:\/\//i.test(String(state.url)) &&
-          (
-            state.readyState === "interactive" ||
-            state.readyState === "complete"
-          );
+          (state.readyState === "interactive" ||
+            state.readyState === "complete");
 
         if (loaded && state.source) {
           return state.source;
@@ -59,8 +56,9 @@ export function createGoogleAccounts({ loadHtml, write }) {
     print() {
       write(
         this.list()
-          .map(account =>
-            `[${account.accountId}] ${account.name} (${account.email})`
+          .map(
+            account =>
+              `[${account.accountId}] ${account.name} (${account.email})`
           )
           .join("\n")
       );

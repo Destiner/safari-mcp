@@ -5,10 +5,7 @@ import test from "node:test";
 const repositoryRoot = new URL("../", import.meta.url);
 
 test("README one-line prompt routes every supported plugin client", async () => {
-  const readme = await readFile(
-    new URL("README.md", repositoryRoot),
-    "utf8"
-  );
+  const readme = await readFile(new URL("README.md", repositoryRoot), "utf8");
   const pluginSection = readme.slice(
     readme.indexOf("### 1. Plugin — one-line prompt"),
     readme.indexOf("### 2. Skill — one-line command")
@@ -33,10 +30,7 @@ test("README one-line prompt routes every supported plugin client", async () => 
 });
 
 test("README gives executable installation routes for every plugin client", async () => {
-  const readme = await readFile(
-    new URL("README.md", repositoryRoot),
-    "utf8"
-  );
+  const readme = await readFile(new URL("README.md", repositoryRoot), "utf8");
 
   for (const route of [
     /codex plugin marketplace add citrolabs\/safari-browser-use/,

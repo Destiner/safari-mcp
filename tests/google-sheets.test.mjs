@@ -92,21 +92,13 @@ test("reads spreadsheet metadata and one sheet through the background reader", a
       throw new Error("unexpected editor open");
     }
   });
-  const url =
-    "https://docs.google.com/spreadsheets/u/2/d/sheet_123/edit#gid=0";
+  const url = "https://docs.google.com/spreadsheets/u/2/d/sheet_123/edit#gid=0";
 
   assert.equal(googleSheets.getSpreadsheetInfo(url).docTitle, "Budget");
   assert.equal(googleSheets.readSheet(url).cells[0].cell, "A1");
   assert.deepEqual(calls, [
-    [
-      "info",
-      { spreadsheetId: "sheet_123", uid: 2, gid: "0" }
-    ],
-    [
-      "sheet",
-      { spreadsheetId: "sheet_123", uid: 2, gid: "0" },
-      "0"
-    ]
+    ["info", { spreadsheetId: "sheet_123", uid: 2, gid: "0" }],
+    ["sheet", { spreadsheetId: "sheet_123", uid: 2, gid: "0" }, "0"]
   ]);
 });
 
@@ -164,30 +156,25 @@ test("writes matrices as escaped TSV through one connected Sheets editor", async
   googleSheets.writeMatrix("A1", [
     ["Name", "Note"],
     ["Ada", "line 1\nline 2"],
-    ["Grace", "quoted \"value\""]
+    ["Grace", 'quoted "value"']
   ]);
   googleSheets.writeHtml("D1", "<b>Total</b>");
   googleSheets.navigateToCell("B5");
   googleSheets.switchSheet("42");
-  assert.deepEqual(
-    googleSheets.readSelection(),
-    { range: "A1:B2", tsv: "A\tB\n1\t2" }
-  );
+  assert.deepEqual(googleSheets.readSelection(), {
+    range: "A1:B2",
+    tsv: "A\tB\n1\t2"
+  });
   googleSheets.dispose();
 
   assert.deepEqual(calls, [
-    [
-      "openEditor",
-      "https://docs.google.com/spreadsheets/u/2/create"
-    ],
+    ["openEditor", "https://docs.google.com/spreadsheets/u/2/create"],
     [
       "writeTsv",
       "A1",
-      [
-        "Name\tNote",
-        "Ada\t\"line 1\nline 2\"",
-        "Grace\t\"quoted \"\"value\"\"\""
-      ].join("\n")
+      ["Name\tNote", 'Ada\t"line 1\nline 2"', 'Grace\t"quoted ""value"""'].join(
+        "\n"
+      )
     ],
     ["writeHtml", "D1", "<b>Total</b>"],
     ["navigateToCell", "B5"],
@@ -235,7 +222,7 @@ test("converts copied TSV into typed A1 cell records", async () => {
 
   assert.deepEqual(
     tsvToSheetData(
-      "Name\tCount\tActive\nAda\t42\tTRUE\nGrace\t\"line 1\nline 2\"\t",
+      'Name\tCount\tActive\nAda\t42\tTRUE\nGrace\t"line 1\nline 2"\t',
       {
         name: "Summary",
         gid: "0",
@@ -321,13 +308,10 @@ test("verifies a pasted TSV selection and reports its dimensions", async () => {
   const { verifyGoogleSheetsWrite } = await import(moduleUrl);
 
   assert.deepEqual(
-    verifyGoogleSheetsWrite(
-      "Name\tCount\nController\t2",
-      {
-        range: "A1:B2",
-        tsv: "Name\tCount\r\nController\t2"
-      }
-    ),
+    verifyGoogleSheetsWrite("Name\tCount\nController\t2", {
+      range: "A1:B2",
+      tsv: "Name\tCount\r\nController\t2"
+    }),
     {
       columns: 2,
       rows: 2,
@@ -336,10 +320,8 @@ test("verifies a pasted TSV selection and reports its dimensions", async () => {
     }
   );
   assert.throws(
-    () => verifyGoogleSheetsWrite(
-      "expected",
-      { range: "A1", tsv: "different" }
-    ),
+    () =>
+      verifyGoogleSheetsWrite("expected", { range: "A1", tsv: "different" }),
     /google_sheets_write_verification_failed/
   );
 });
@@ -367,9 +349,7 @@ test("parses sheet names, gids, and sizes from Sheets bootstrap data", async () 
       [21350203, firstSheet],
       [21350203, secondSheet]
     ],
-    initialCommands: [
-      [21350203, firstSheet]
-    ]
+    initialCommands: [[21350203, firstSheet]]
   });
   const html = [
     "<script>var bootstrapData = ",

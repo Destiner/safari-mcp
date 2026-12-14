@@ -1,33 +1,17 @@
 #!/usr/bin/env node
 
 import { spawn } from "node:child_process";
-import {
-  chmod,
-  mkdir,
-  readFile,
-  rm,
-  writeFile
-} from "node:fs/promises";
-import {
-  createHash,
-  randomBytes
-} from "node:crypto";
+import { chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { createHash, randomBytes } from "node:crypto";
 import { createServer, createConnection } from "node:net";
 import { tmpdir } from "node:os";
-import {
-  dirname,
-  join,
-  resolve
-} from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const scriptPath = fileURLToPath(import.meta.url);
 const scriptDirectory = dirname(scriptPath);
-const runtimePath = resolve(
-  scriptDirectory,
-  "runtime/safari-repl.jxa.js"
-);
+const runtimePath = resolve(scriptDirectory, "runtime/safari-repl.jxa.js");
 const sessionPattern = /^[a-f0-9]{16}$/;
 const requestTimeoutMs = 120_000;
 const idleTimeoutMs = 15 * 60_000;
@@ -45,10 +29,7 @@ function sessionPaths(sessionId) {
   }
 
   const root = sessionRoot();
-  const rootHash = createHash("sha256")
-    .update(root)
-    .digest("hex")
-    .slice(0, 8);
+  const rootHash = createHash("sha256").update(root).digest("hex").slice(0, 8);
   const socket = join(
     tmpdir(),
     `sbu-${process.getuid?.() ?? "user"}-${rootHash}-${sessionId}.sock`
@@ -139,9 +120,7 @@ class McpRuntime {
     this.child.on("exit", code => {
       if (!this.closing) {
         const detail = this.stderr.join("").trim();
-        this.rejectAll(new Error(
-          detail || `safari_runtime_exited_${code}`
-        ));
+        this.rejectAll(new Error(detail || `safari_runtime_exited_${code}`));
       }
     });
 
@@ -421,10 +400,12 @@ async function serveSession(sessionId) {
             refreshIdleTimer();
           }
         } catch (error) {
-          socket.end(`${JSON.stringify({
-            ok: false,
-            error: error.message || String(error)
-          })}\n`);
+          socket.end(
+            `${JSON.stringify({
+              ok: false,
+              error: error.message || String(error)
+            })}\n`
+          );
         }
       });
     });
@@ -455,10 +436,14 @@ async function serveSession(sessionId) {
     server.listen(paths.socket, resolveListen);
   });
   await chmod(paths.socket, 0o600);
-  await writeFile(paths.state, JSON.stringify({
-    pid: process.pid,
-    socket: paths.socket
-  }), { mode: 0o600 });
+  await writeFile(
+    paths.state,
+    JSON.stringify({
+      pid: process.pid,
+      socket: paths.socket
+    }),
+    { mode: 0o600 }
+  );
   refreshIdleTimer();
 
   await new Promise(resolveStopped => {
@@ -492,9 +477,10 @@ async function handleSessionRequest(runtime, sessionId, request) {
         sessionId
       );
     case "documentation": {
-      const topic = request.topic === undefined
-        ? ""
-        : JSON.stringify(String(request.topic));
+      const topic =
+        request.topic === undefined
+          ? ""
+          : JSON.stringify(String(request.topic));
       return normalizeToolResult(
         await runtime.callTool("js", {
           title: "Read Safari operating guide",
@@ -526,16 +512,18 @@ async function handleSessionRequest(runtime, sessionId, request) {
 }
 
 function printHelp() {
-  process.stdout.write([
-    "Usage:",
-    "  safari-repl.mjs start",
-    "  safari-repl.mjs doctor --session ID",
-    "  safari-repl.mjs documentation --session ID [--topic NAME]",
-    "  safari-repl.mjs run --session ID --title TITLE (--code CODE | --code-file PATH)",
-    "  safari-repl.mjs reset --session ID",
-    "  safari-repl.mjs release --session ID",
-    "  safari-repl.mjs stop --session ID"
-  ].join("\n") + "\n");
+  process.stdout.write(
+    [
+      "Usage:",
+      "  safari-repl.mjs start",
+      "  safari-repl.mjs doctor --session ID",
+      "  safari-repl.mjs documentation --session ID [--topic NAME]",
+      "  safari-repl.mjs run --session ID --title TITLE (--code CODE | --code-file PATH)",
+      "  safari-repl.mjs reset --session ID",
+      "  safari-repl.mjs release --session ID",
+      "  safari-repl.mjs stop --session ID"
+    ].join("\n") + "\n"
+  );
 }
 
 async function runCommand(argv) {
@@ -556,11 +544,9 @@ async function runCommand(argv) {
       await serveSession(sessionId);
     } catch (error) {
       await prepareSessionRoot(paths.root);
-      await writeFile(
-        paths.error,
-        error.message || String(error),
-        { mode: 0o600 }
-      );
+      await writeFile(paths.error, error.message || String(error), {
+        mode: 0o600
+      });
       throw error;
     }
     return;
@@ -578,10 +564,7 @@ async function runCommand(argv) {
       request.title = requireOption(options, "title");
 
       if (options["code-file"]) {
-        request.code = await readFile(
-          resolve(options["code-file"]),
-          "utf8"
-        );
+        request.code = await readFile(resolve(options["code-file"]), "utf8");
       } else {
         request.code = requireOption(options, "code");
       }
@@ -606,10 +589,12 @@ if (
   pathToFileURL(resolve(process.argv[1])).href === import.meta.url
 ) {
   runCommand(process.argv.slice(2)).catch(error => {
-    process.stderr.write(`${JSON.stringify({
-      ok: false,
-      error: error.message || String(error)
-    })}\n`);
+    process.stderr.write(
+      `${JSON.stringify({
+        ok: false,
+        error: error.message || String(error)
+      })}\n`
+    );
     process.exitCode = 1;
   });
 }

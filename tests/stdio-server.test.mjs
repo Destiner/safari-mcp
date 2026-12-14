@@ -5,20 +5,16 @@ import test from "node:test";
 
 import { createToolDefinitions } from "../plugins/safari-browser-use/server/src/tool-definitions.mjs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import {
-  StdioClientTransport
-} from "@modelcontextprotocol/sdk/client/stdio.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
 test("starts from the Codex plugin manifest", async t => {
   const pluginRoot = new URL("../plugins/safari-browser-use/", import.meta.url);
-  const manifest = JSON.parse(await readFile(
-    new URL(".codex-plugin/plugin.json", pluginRoot),
-    "utf8"
-  ));
-  const config = JSON.parse(await readFile(
-    new URL(manifest.mcpServers, pluginRoot),
-    "utf8"
-  ));
+  const manifest = JSON.parse(
+    await readFile(new URL(".codex-plugin/plugin.json", pluginRoot), "utf8")
+  );
+  const config = JSON.parse(
+    await readFile(new URL(manifest.mcpServers, pluginRoot), "utf8")
+  );
   const servers = config.mcpServers ?? config.mcp_servers ?? config;
   const server = servers["safari-browser-use"];
   const transport = new StdioClientTransport({
@@ -39,15 +35,15 @@ test("starts from the Codex plugin manifest", async t => {
   await client.connect(transport);
 
   const tools = await client.listTools();
-  assert.deepEqual(
-    tools.tools,
-    createToolDefinitions()
-  );
+  assert.deepEqual(tools.tools, createToolDefinitions());
   for (const [name, args] of [
     ["create_tab", {}],
     ["page_info", {}],
     ["navigate_to_url", { handle: "invalid", url: "javascript:alert(1)" }],
-    ["page_interactions", { handle: "invalid", actions: [{ type: "eval", code: "1" }] }]
+    [
+      "page_interactions",
+      { handle: "invalid", actions: [{ type: "eval", code: "1" }] }
+    ]
   ]) {
     const result = await client.callTool({ name, arguments: args });
     assert.equal(result.isError, true);
@@ -56,10 +52,14 @@ test("starts from the Codex plugin manifest", async t => {
 });
 
 test("starts the real MCP entrypoint over stdio", async t => {
-  const entrypoint = process.env.MCP_ENTRYPOINT ?? fileURLToPath(new URL(
-    "../plugins/safari-browser-use/dist/safari-repl.jxa.js",
-    import.meta.url
-  ));
+  const entrypoint =
+    process.env.MCP_ENTRYPOINT ??
+    fileURLToPath(
+      new URL(
+        "../plugins/safari-browser-use/dist/safari-repl.jxa.js",
+        import.meta.url
+      )
+    );
   const transport = new StdioClientTransport({
     command: "/usr/bin/osascript",
     args: ["-l", "JavaScript", entrypoint],
@@ -92,10 +92,7 @@ test("starts the real MCP entrypoint over stdio", async t => {
     }
   });
 
-  assert.deepEqual(
-    tools.tools,
-    createToolDefinitions()
-  );
+  assert.deepEqual(tools.tools, createToolDefinitions());
   assert.equal(first.structuredContent.value, 42);
   assert.deepEqual(second.structuredContent.value, {
     answer: 42,
@@ -105,10 +102,12 @@ test("starts the real MCP entrypoint over stdio", async t => {
 });
 
 test("captures output and resets persistent JXA bindings", async t => {
-  const entrypoint = fileURLToPath(new URL(
-    "../plugins/safari-browser-use/dist/safari-repl.jxa.js",
-    import.meta.url
-  ));
+  const entrypoint = fileURLToPath(
+    new URL(
+      "../plugins/safari-browser-use/dist/safari-repl.jxa.js",
+      import.meta.url
+    )
+  );
   const transport = new StdioClientTransport({
     command: "/usr/bin/osascript",
     args: ["-l", "JavaScript", entrypoint],
@@ -153,10 +152,12 @@ test("captures output and resets persistent JXA bindings", async t => {
 });
 
 test("returns the operating guide at runtime over stdio", async t => {
-  const entrypoint = fileURLToPath(new URL(
-    "../plugins/safari-browser-use/dist/safari-repl.jxa.js",
-    import.meta.url
-  ));
+  const entrypoint = fileURLToPath(
+    new URL(
+      "../plugins/safari-browser-use/dist/safari-repl.jxa.js",
+      import.meta.url
+    )
+  );
   const transport = new StdioClientTransport({
     command: "/usr/bin/osascript",
     args: ["-l", "JavaScript", entrypoint],
@@ -197,7 +198,7 @@ test("returns the operating guide at runtime over stdio", async t => {
     name: "js",
     arguments: {
       title: "Read the troubleshooting topic",
-      code: "browser.documentation(\"troubleshooting\")"
+      code: 'browser.documentation("troubleshooting")'
     }
   });
 
@@ -213,23 +214,27 @@ test("returns the operating guide at runtime over stdio", async t => {
     name: "js",
     arguments: {
       title: "Request an unknown documentation topic",
-      code: "browser.documentation(\"nope\")"
+      code: 'browser.documentation("nope")'
     }
   });
 
   assert.equal(unknownTopic.isError, true);
   const unknownText = unknownTopic.content
-    .map((part) => part.text || "")
+    .map(part => part.text || "")
     .join("\n");
   assert.match(unknownText, /Unknown documentation topic/);
   assert.match(unknownText, /troubleshooting/);
 });
 
 test("advertises dynamic site tools and exposes the automation switches", async t => {
-  const entrypoint = process.env.MCP_ENTRYPOINT ?? fileURLToPath(new URL(
-    "../plugins/safari-browser-use/dist/safari-repl.jxa.js",
-    import.meta.url
-  ));
+  const entrypoint =
+    process.env.MCP_ENTRYPOINT ??
+    fileURLToPath(
+      new URL(
+        "../plugins/safari-browser-use/dist/safari-repl.jxa.js",
+        import.meta.url
+      )
+    );
   const transport = new StdioClientTransport({
     command: "/usr/bin/osascript",
     args: ["-l", "JavaScript", entrypoint],
@@ -259,7 +264,11 @@ test("advertises dynamic site tools and exposes the automation switches", async 
     }
   });
   assert.deepEqual(auto.structuredContent.value, {
-    record: true, probe: true, suggest: true, expose: true, remember: true
+    record: true,
+    probe: true,
+    suggest: true,
+    expose: true,
+    remember: true
   });
 
   const imported = await client.callTool({

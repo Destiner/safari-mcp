@@ -5,9 +5,7 @@ import { join } from "node:path";
 import test from "node:test";
 
 import { buildPlugin } from "../scripts/build-plugin.mjs";
-import {
-  runPageOperation
-} from "../plugins/safari-browser-use/server/src/page-runtime.mjs";
+import { runPageOperation } from "../plugins/safari-browser-use/server/src/page-runtime.mjs";
 
 const nativeInputModule = new URL(
   "../plugins/safari-browser-use/server/src/native-input.mjs",
@@ -64,11 +62,7 @@ test("maps viewport coordinates into a multi-display screen point", async () => 
   const { viewportPointToScreen } = await import(nativeInputModule);
 
   assert.deepEqual(
-    viewportPointToScreen(
-      { x: 100, y: 200 },
-      viewport,
-      windowBounds
-    ),
+    viewportPointToScreen({ x: 100, y: 200 }, viewport, windowBounds),
     { x: 1612, y: 21 }
   );
 });
@@ -77,11 +71,7 @@ test("rejects a native click outside the visible viewport", async () => {
   const { viewportPointToScreen } = await import(nativeInputModule);
 
   assert.throws(
-    () => viewportPointToScreen(
-      { x: 2213, y: 200 },
-      viewport,
-      windowBounds
-    ),
+    () => viewportPointToScreen({ x: 2213, y: 200 }, viewport, windowBounds),
     /native_click_outside_viewport/
   );
 });
@@ -90,11 +80,12 @@ test("rejects a transformed visual viewport", async () => {
   const { viewportPointToScreen } = await import(nativeInputModule);
 
   assert.throws(
-    () => viewportPointToScreen(
-      { x: 100, y: 200 },
-      { ...viewport, visualScale: 1.25 },
-      windowBounds
-    ),
+    () =>
+      viewportPointToScreen(
+        { x: 100, y: 200 },
+        { ...viewport, visualScale: 1.25 },
+        windowBounds
+      ),
     /native_click_unsupported_viewport_transform/
   );
 });
@@ -119,14 +110,11 @@ test("focuses the target tab before posting one native click", async () => {
     }
   });
 
-  assert.deepEqual(
-    nativeInput.clickAt("71009:19", 100, 200),
-    {
-      clicked: true,
-      screen: { x: 1612, y: 21 },
-      viewport: { x: 100, y: 200 }
-    }
-  );
+  assert.deepEqual(nativeInput.clickAt("71009:19", 100, 200), {
+    clicked: true,
+    screen: { x: 1612, y: 21 },
+    viewport: { x: 100, y: 200 }
+  });
   assert.deepEqual(calls, [
     ["focus", "71009:19"],
     ["viewport", "71009:19"],
@@ -171,19 +159,13 @@ test("pastes rich content with a native shortcut and restores the clipboard", as
   });
 
   assert.deepEqual(
-    nativeInput.paste(
-      "71009:19",
-      { text: "Hello", html: "<b>Hello</b>" }
-    ),
+    nativeInput.paste("71009:19", { text: "Hello", html: "<b>Hello</b>" }),
     { pasted: true }
   );
   assert.deepEqual(calls, [
     ["focus", "71009:19"],
     ["saveClipboard"],
-    [
-      "writeClipboard",
-      { text: "Hello", html: "<b>Hello</b>" }
-    ],
+    ["writeClipboard", { text: "Hello", html: "<b>Hello</b>" }],
     ["shortcut", "v", ["command"]],
     ["sleep", 150],
     ["restoreClipboard", { items: ["saved"] }]
@@ -224,10 +206,10 @@ test("copies a native selection without leaving user clipboard changes", async (
     }
   });
 
-  assert.deepEqual(
-    nativeInput.copy("71009:19"),
-    { text: "A\tB", html: "<table></table>" }
-  );
+  assert.deepEqual(nativeInput.copy("71009:19"), {
+    text: "A\tB",
+    html: "<table></table>"
+  });
   assert.deepEqual(calls, [
     ["focus", "71009:19"],
     ["saveClipboard"],
@@ -326,14 +308,8 @@ test("build exposes nativeClickAt without changing clickAt", async t => {
 
   assert.match(bundle, /function viewportPointToScreen/);
   assert.match(bundle, /function createNativeInput/);
-  assert.match(
-    bundle,
-    /SafariPlaywright\.prototype\.nativeClickAt/
-  );
-  assert.match(
-    bundle,
-    /SafariPlaywright\.prototype\.clickAt/
-  );
+  assert.match(bundle, /SafariPlaywright\.prototype\.nativeClickAt/);
+  assert.match(bundle, /SafariPlaywright\.prototype\.clickAt/);
   assert.match(bundle, /Application\("System Events"\)/);
   assert.match(bundle, /CGWindowListCopyWindowInfo/);
   assert.match(bundle, /\.click\(\{ at: \[/);

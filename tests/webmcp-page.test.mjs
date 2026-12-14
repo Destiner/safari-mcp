@@ -5,9 +5,7 @@ import { createEverydayTools } from "../plugins/safari-browser-use/server/src/ev
 
 import { Window } from "happy-dom";
 
-import {
-  runWebmcpPageOperation
-} from "../plugins/safari-browser-use/server/src/webmcp-page.mjs";
+import { runWebmcpPageOperation } from "../plugins/safari-browser-use/server/src/webmcp-page.mjs";
 
 function jsonResponse(body, status = 200, contentType = "application/json") {
   const text = typeof body === "string" ? body : JSON.stringify(body);
@@ -16,7 +14,7 @@ function jsonResponse(body, status = 200, contentType = "application/json") {
     ok: status >= 200 && status < 300,
     statusText: "OK",
     url: "https://example.com/api",
-    headers: { get: name => name === "content-type" ? contentType : null },
+    headers: { get: name => (name === "content-type" ? contentType : null) },
     text: async () => text
   };
   response.clone = () => response;
@@ -127,25 +125,62 @@ test("uninstall restores the native fetch and XHR methods", async () => {
 
 test("valid named calls uninstall existing recorders and cannot rearm or persist them", async () => {
   const page = createPage();
-  const source = await readFile(new URL("../plugins/safari-browser-use/server/src/jxa-server.template.js", import.meta.url), "utf8");
-  const functions = source.slice(source.indexOf("  function ensureWebmcpRecorder("), source.indexOf("  function webmcpSleep("));
+  const source = await readFile(
+    new URL(
+      "../plugins/safari-browser-use/server/src/jxa-server.template.js",
+      import.meta.url
+    ),
+    "utf8"
+  );
+  const functions = source.slice(
+    source.indexOf("  function ensureWebmcpRecorder("),
+    source.indexOf("  function webmcpSleep(")
+  );
   const installed = page.run("webmcp.install");
-  const recording = new Map([["12:1", { site: "example.com", documentId: installed.documentId }]]);
+  const recording = new Map([
+    ["12:1", { site: "example.com", documentId: installed.documentId }]
+  ]);
   const operations = [];
-  const forbidden = () => { throw new Error("must not drain or persist"); };
-  const runtime = new Function("webmcpStore", "runPage", "drainWebmcp", "saveSiteMemory", "listTabs", `
+  const forbidden = () => {
+    throw new Error("must not drain or persist");
+  };
+  const runtime = new Function(
+    "webmcpStore",
+    "runPage",
+    "drainWebmcp",
+    "saveSiteMemory",
+    "listTabs",
+    `
     var everydayOperation = true;
     ${functions}
     return { beginOperation: stopAllWebmcpRecorders, ensure: ensureWebmcpRecorder };
-  `)({
-    recording: id => recording.get(id), recordingTabIds: () => [...recording.keys()],
-    stop: id => recording.delete(id), summary: () => ({})
-  }, (method) => { operations.push(method); return page.run(method); }, forbidden, forbidden, () => [{ id: "12:1" }]);
+  `
+  )(
+    {
+      recording: id => recording.get(id),
+      recordingTabIds: () => [...recording.keys()],
+      stop: id => recording.delete(id),
+      summary: () => ({})
+    },
+    method => {
+      operations.push(method);
+      return page.run(method);
+    },
+    forbidden,
+    forbidden,
+    () => [{ id: "12:1" }]
+  );
   const api = createEverydayTools({
     beginOperation: runtime.beginOperation,
-    doctor() { runtime.ensure("12:1"); return { ok: true }; }
+    doctor() {
+      runtime.ensure("12:1");
+      return { ok: true };
+    }
   });
-  assert.throws(() => api.call("browser_status", { invalid: true }), /invalid_arguments/);
+  assert.throws(
+    () => api.call("browser_status", { invalid: true }),
+    /invalid_arguments/
+  );
   assert.equal(page.run("webmcp.status").installed, true);
   api.call("browser_status", {});
   assert.deepEqual(operations, ["webmcp.status", "webmcp.uninstall"]);
@@ -154,7 +189,10 @@ test("valid named calls uninstall existing recorders and cannot rearm or persist
   await settle();
   page.window.dispatchEvent(new page.window.Event("pagehide"));
   assert.equal(page.run("webmcp.drain").captures.length, 0);
-  assert.equal(page.window.sessionStorage.getItem("__safari_browser_use_webmcp_spill__"), null);
+  assert.equal(
+    page.window.sessionStorage.getItem("__safari_browser_use_webmcp_spill__"),
+    null
+  );
   // Explicit legacy recording remains available later.
   page.run("webmcp.install");
   await page.window.fetch("/api/legacy");
@@ -166,7 +204,10 @@ test("valid named calls uninstall existing recorders and cannot rearm or persist
 test("uninstall cancels capture from a fetch already in flight", async () => {
   const page = createPage();
   let complete;
-  page.window.fetch = () => new Promise(resolve => { complete = resolve; });
+  page.window.fetch = () =>
+    new Promise(resolve => {
+      complete = resolve;
+    });
   page.run("webmcp.install");
   const pending = page.window.fetch("/api/pending");
   page.run("webmcp.uninstall");
@@ -195,9 +236,10 @@ test("pending captures spill to sessionStorage and hand off on reinstall", async
   const reinstalled = page.run("webmcp.install");
   assert.equal(reinstalled.handoff, 1);
   assert.equal(reinstalled.pending, 1);
-  assert.equal(page.window.sessionStorage.getItem(
-    "__safari_browser_use_webmcp_spill__"
-  ), null);
+  assert.equal(
+    page.window.sessionStorage.getItem("__safari_browser_use_webmcp_spill__"),
+    null
+  );
 });
 
 test("execute replays through the native fetch and reports via callStatus", async () => {
@@ -224,7 +266,10 @@ test("execute replays through the native fetch and reports via callStatus", asyn
   assert.equal(page.calls.at(-1).init.credentials, "include");
   // Replays never re-enter the recorder.
   assert.equal(page.run("webmcp.drain").captures.length, 0);
-  assert.equal(page.run("webmcp.callStatus", { token: "t1" }).status, "unknown");
+  assert.equal(
+    page.run("webmcp.callStatus", { token: "t1" }).status,
+    "unknown"
+  );
 });
 
 test("execute reports fetch failures instead of throwing", async () => {
@@ -243,7 +288,10 @@ test("execute reports fetch failures instead of throwing", async () => {
 
 test("pageTools reports that native WebMCP is unavailable", () => {
   const page = createPage();
-  assert.deepEqual(page.run("webmcp.pageTools"), { available: false, tools: [] });
+  assert.deepEqual(page.run("webmcp.pageTools"), {
+    available: false,
+    tools: []
+  });
   assert.equal(page.run("webmcp.pageTools", { token: "p1" }).status, "done");
 });
 
@@ -277,7 +325,9 @@ test("cross-origin replays retry without credentials after a network failure", a
 test("captures record the credentials mode of the original request", async () => {
   const page = createPage();
   page.run("webmcp.install");
-  await page.window.fetch("https://api.other.example/items", { credentials: "include" });
+  await page.window.fetch("https://api.other.example/items", {
+    credentials: "include"
+  });
   await page.window.fetch("/api/local");
   await settle();
 
@@ -288,9 +338,14 @@ test("captures record the credentials mode of the original request", async () =>
 
 test("JSON served without a content type is sniffed and non-JSON is dropped", async () => {
   const page = createPage();
-  page.window.fetch = input => Promise.resolve(
-    jsonResponse(String(input).includes("plain") ? '{"sniffed":true}' : "<html></html>", 200, null)
-  );
+  page.window.fetch = input =>
+    Promise.resolve(
+      jsonResponse(
+        String(input).includes("plain") ? '{"sniffed":true}' : "<html></html>",
+        200,
+        null
+      )
+    );
   page.run("webmcp.install");
   await page.window.fetch("/api/plain");
   await page.window.fetch("/api/html");
@@ -300,7 +355,10 @@ test("JSON served without a content type is sniffed and non-JSON is dropped", as
   const status = page.run("webmcp.status");
   const drained = page.run("webmcp.drain");
   assert.equal(drained.captures.length, 1);
-  assert.equal(drained.captures[0].responseContentType, "application/json; sniffed");
+  assert.equal(
+    drained.captures[0].responseContentType,
+    "application/json; sniffed"
+  );
   assert.equal(status.counters.filtered, 2);
   assert.equal(status.counters.fetchSeen, 3);
   assert.equal(typeof status.documentId, "string");
@@ -310,11 +368,13 @@ test("JSON served without a content type is sniffed and non-JSON is dropped", as
 test("probe re-requests unseen first-party GET URLs and keeps JSON responses", async () => {
   const page = createPage();
   const requested = [];
-  page.window.fetch = (input, init) => {
+  page.window.fetch = input => {
     requested.push(String(input));
     const url = String(input);
-    if (url.includes("/api/feed")) return Promise.resolve(jsonResponse({ items: [1, 2] }));
-    if (url.includes("/api/signed")) return Promise.resolve(jsonResponse("forbidden", 403, "text/plain"));
+    if (url.includes("/api/feed"))
+      return Promise.resolve(jsonResponse({ items: [1, 2] }));
+    if (url.includes("/api/signed"))
+      return Promise.resolve(jsonResponse("forbidden", 403, "text/plain"));
     return Promise.resolve(jsonResponse("<html>", 200, "text/html"));
   };
   page.run("webmcp.install");
@@ -337,7 +397,10 @@ test("probe re-requests unseen first-party GET URLs and keeps JSON responses", a
   const done = page.run("webmcp.callStatus", { token: "pr1" });
   assert.equal(done.status, "done");
   assert.deepEqual(done.results.map(r => r.kept).sort(), [false, true]);
-  assert.equal(requested.some(u => u.includes("cdn.other.net")), false);
+  assert.equal(
+    requested.some(u => u.includes("cdn.other.net")),
+    false
+  );
 
   const drained = page.run("webmcp.drain");
   assert.equal(drained.captures.length, 1);
@@ -345,7 +408,11 @@ test("probe re-requests unseen first-party GET URLs and keeps JSON responses", a
   assert.equal(drained.captures[0].url, "https://example.com/api/feed?page=1");
 
   // Second probe of the same URLs is a no-op.
-  const again = page.run("webmcp.probe", { token: "pr2", site: "example.com", urls: ["https://example.com/api/feed?page=1"] });
+  const again = page.run("webmcp.probe", {
+    token: "pr2",
+    site: "example.com",
+    urls: ["https://example.com/api/feed?page=1"]
+  });
   assert.equal(again.total, 0);
 });
 
@@ -397,9 +464,7 @@ test("cross-site JSON probes retry without credentials after a CORS failure", as
     site: "example.com",
     thirdParty: true,
     observedCrossSiteJsonOnly: true,
-    urls: [
-      "https://basket-19.wbbasket.ru/vol3151/315109186/card.json"
-    ]
+    urls: ["https://basket-19.wbbasket.ru/vol3151/315109186/card.json"]
   });
   await settle();
   await settle();

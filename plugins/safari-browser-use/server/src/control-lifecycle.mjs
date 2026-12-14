@@ -30,18 +30,11 @@ export function createControlLifecycle({ show, refresh, hide }) {
   };
 }
 
-export function shouldSynchronizeActionTab(
-  navigationExpected,
-  restoration
-) {
+export function shouldSynchronizeActionTab(navigationExpected, restoration) {
   return Boolean(
     navigationExpected ||
-    restoration &&
-      (
-        restoration.changed ||
-        restoration.urlChanged ||
-        restoration.pending
-      )
+    (restoration &&
+      (restoration.changed || restoration.urlChanged || restoration.pending))
   );
 }
 
@@ -55,8 +48,8 @@ export function createPageStateSettler(options = {}) {
     observe(pageState, expectedUrl, now = Date.now()) {
       const ready =
         pageState.readyState === "complete" ||
-        expectedState === "interactive" &&
-          pageState.readyState === "interactive";
+        (expectedState === "interactive" &&
+          pageState.readyState === "interactive");
       const matches =
         pageState.url === expectedUrl &&
         pageState.navigationPending !== true &&
@@ -91,10 +84,7 @@ export function restoreControlAfterNavigation(options) {
     0,
     Math.min(options.settleTimeMs ?? 0, timeoutMs)
   );
-  const changeTimeoutMs = Math.min(
-    options.changeTimeoutMs ?? 250,
-    timeoutMs
-  );
+  const changeTimeoutMs = Math.min(options.changeTimeoutMs ?? 250, timeoutMs);
   const startedAt = now();
   const changeDeadline = startedAt + changeTimeoutMs;
   const deadline = startedAt + timeoutMs;
@@ -110,36 +100,20 @@ export function restoreControlAfterNavigation(options) {
   }
 
   function restoreAndVerify(state, changed, urlChanged) {
-    if (
-      state.readyState !== "interactive" &&
-      state.readyState !== "complete"
-    ) {
+    if (state.readyState !== "interactive" && state.readyState !== "complete") {
       return null;
     }
 
     if (state.controlVisible) {
-      return result(
-        changed,
-        false,
-        state.documentId,
-        urlChanged
-      );
+      return result(changed, false, state.documentId, urlChanged);
     }
 
     try {
       restore();
       const verified = inspect();
 
-      if (
-        verified.documentId === state.documentId &&
-        verified.controlVisible
-      ) {
-        return result(
-          changed,
-          true,
-          state.documentId,
-          urlChanged
-        );
+      if (verified.documentId === state.documentId && verified.controlVisible) {
+        return result(changed, true, state.documentId, urlChanged);
       }
     } catch (error) {
       // The replacement document may still be loading.
@@ -164,19 +138,15 @@ export function restoreControlAfterNavigation(options) {
 
     settleResult.changed = settleResult.changed || candidate.changed;
     settleResult.restored = settleResult.restored || candidate.restored;
-    settleResult.urlChanged =
-      settleResult.urlChanged || candidate.urlChanged;
+    settleResult.urlChanged = settleResult.urlChanged || candidate.urlChanged;
 
-    return now() - settleStartedAt >= settleTimeMs
-      ? settleResult
-      : null;
+    return now() - settleStartedAt >= settleTimeMs ? settleResult : null;
   }
 
   while (now() <= deadline) {
     try {
       const state = inspect();
-      const changed =
-        state.documentId !== options.initialDocumentId;
+      const changed = state.documentId !== options.initialDocumentId;
       const tabUrlChanged = state.tabUrl !== options.initialUrl;
       const pageMatchesTab = state.url === state.tabUrl;
       const stateKey = `${state.documentId}\u0000${state.tabUrl}`;
@@ -190,21 +160,19 @@ export function restoreControlAfterNavigation(options) {
 
       if (changed) {
         navigationStarted = true;
-        const restored = settled(restoreAndVerify(
-          state,
-          true,
-          tabUrlChanged
-        ), state);
+        const restored = settled(
+          restoreAndVerify(state, true, tabUrlChanged),
+          state
+        );
 
         if (restored) {
           return restored;
         }
       } else if (!state.controlVisible && pageMatchesTab) {
-        const restored = settled(restoreAndVerify(
-          state,
-          false,
-          tabUrlChanged
-        ), state);
+        const restored = settled(
+          restoreAndVerify(state, false, tabUrlChanged),
+          state
+        );
 
         if (restored) {
           return restored;

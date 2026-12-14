@@ -1,10 +1,5 @@
 import assert from "node:assert/strict";
-import {
-  access,
-  mkdtemp,
-  readFile,
-  rm
-} from "node:fs/promises";
+import { access, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -177,15 +172,9 @@ test("bundles googleAccounts as a persistent REPL global", async t => {
 });
 
 test("documents the synchronous Google account discovery API", async () => {
-  const pluginRoot = new URL(
-    "../plugins/safari-browser-use/",
-    import.meta.url
-  );
+  const pluginRoot = new URL("../plugins/safari-browser-use/", import.meta.url);
   const [skill, reference, guide] = await Promise.all([
-    readFile(
-      new URL("skills/control-safari/SKILL.md", pluginRoot),
-      "utf8"
-    ),
+    readFile(new URL("skills/control-safari/SKILL.md", pluginRoot), "utf8"),
     readFile(
       new URL(
         "skills/control-safari/references/google-accounts.md",
@@ -193,10 +182,7 @@ test("documents the synchronous Google account discovery API", async () => {
       ),
       "utf8"
     ),
-    readFile(
-      new URL("server/src/documentation.md", pluginRoot),
-      "utf8"
-    )
+    readFile(new URL("server/src/documentation.md", pluginRoot), "utf8")
   ]);
 
   assert.match(skill, /references\/google-accounts\.md/);
@@ -206,9 +192,7 @@ test("documents the synchronous Google account discovery API", async () => {
   assert.match(guide, /googleAccounts\.print\(\)/);
   assert.match(guide, /temporary background tab/i);
   await assert.rejects(
-    access(
-      new URL("skills/google-accounts/SKILL.md", pluginRoot)
-    ),
+    access(new URL("skills/google-accounts/SKILL.md", pluginRoot)),
     /ENOENT/
   );
 });

@@ -21,9 +21,7 @@ test("parses a Google Docs URL with its account slot", async () => {
     { docId: "abc-123_DEF", uid: 2 }
   );
   assert.deepEqual(
-    parseGoogleDocsUrl(
-      "https://docs.google.com/document/d/abc-123_DEF/edit"
-    ),
+    parseGoogleDocsUrl("https://docs.google.com/document/d/abc-123_DEF/edit"),
     { docId: "abc-123_DEF" }
   );
   assert.throws(
@@ -39,7 +37,7 @@ test("reads Docs HTML and text through an account-specific background URL", asyn
     loadHtml(url) {
       urls.push(url);
       return [
-        "<html><body><div id=\"contents\">",
+        '<html><body><div id="contents">',
         "<p>Hello &amp; welcome</p><p>Second<br>line</p>",
         "</div></body></html>"
       ].join("");
@@ -69,15 +67,17 @@ test("extracts text from the real mobilebasic doc-content container", async () =
   const { googleDocsHtmlToText } = await import(moduleUrl);
 
   assert.equal(
-    googleDocsHtmlToText([
-      "<html><head><style>body { color: red; }</style></head><body>",
-      "<div class=\"app-container\"><div class=\"doc-container\">",
-      "<div class=\"doc\"><div class=\"doc-content\" style=\"padding:72pt\">",
-      "<p><span>SBU Docs roundtrip</span></p>",
-      "</div></div></div></div>",
-      "<script>window.setTimeout(function () {}, 0)</script>",
-      "</body></html>"
-    ].join("")),
+    googleDocsHtmlToText(
+      [
+        "<html><head><style>body { color: red; }</style></head><body>",
+        '<div class="app-container"><div class="doc-container">',
+        '<div class="doc"><div class="doc-content" style="padding:72pt">',
+        "<p><span>SBU Docs roundtrip</span></p>",
+        "</div></div></div></div>",
+        "<script>window.setTimeout(function () {}, 0)</script>",
+        "</body></html>"
+      ].join("")
+    ),
     "SBU Docs roundtrip"
   );
 });
@@ -131,10 +131,10 @@ test("connects one Docs editor and delegates native editing operations", async (
   });
   assert.equal(googleDocs.getTitle(), "Project note");
   assert.equal(googleDocs.getLiveText(), "Hello");
-  assert.deepEqual(
-    googleDocs.getSelectedContent(),
-    { text: "ell", html: "<b>ell</b>" }
-  );
+  assert.deepEqual(googleDocs.getSelectedContent(), {
+    text: "ell",
+    html: "<b>ell</b>"
+  });
   assert.equal(googleDocs.insertText(" world"), undefined);
   assert.equal(googleDocs.selectAll(), undefined);
   assert.equal(
@@ -170,13 +170,9 @@ test("rejects a second Docs connection until the first is disposed", async () =>
     }
   });
 
-  googleDocs.connect(
-    "https://docs.google.com/document/u/0/d/abc/edit"
-  );
+  googleDocs.connect("https://docs.google.com/document/u/0/d/abc/edit");
   assert.throws(
-    () => googleDocs.connect(
-      "https://docs.google.com/document/u/0/d/def/edit"
-    ),
+    () => googleDocs.connect("https://docs.google.com/document/u/0/d/def/edit"),
     /google_docs_already_connected/
   );
   googleDocs.dispose();

@@ -3,9 +3,7 @@ import test from "node:test";
 
 import { Window } from "happy-dom";
 
-import {
-  runPageOperation
-} from "../plugins/safari-browser-use/server/src/page-runtime.mjs";
+import { runPageOperation } from "../plugins/safari-browser-use/server/src/page-runtime.mjs";
 
 function createPage(html) {
   const window = new Window({
@@ -17,31 +15,46 @@ function createPage(html) {
   return {
     window,
     execute(method, params = {}) {
-      return runPageOperation(
-        window.document,
-        window,
-        method,
-        params
-      );
+      return runPageOperation(window.document, window, method, params);
     }
   };
 }
 
 test("hover dispatches synthetic pointer/mouse events only on a strict unique target", () => {
-  const { execute, window } = createPage('<button>Go</button><button>Other</button>');
+  const { execute, window } = createPage(
+    "<button>Go</button><button>Other</button>"
+  );
   const events = [];
   const button = window.document.querySelector("button");
-  for (const type of ["pointerover", "pointerenter", "mouseover", "mouseenter", "mousemove"]) {
-    button.addEventListener(type, event => events.push([event.type, event.isTrusted]));
+  for (const type of [
+    "pointerover",
+    "pointerenter",
+    "mouseover",
+    "mouseenter",
+    "mousemove"
+  ]) {
+    button.addEventListener(type, event =>
+      events.push([event.type, event.isTrusted])
+    );
   }
-  assert.deepEqual(execute("playwright.locator.hover", {
-    locator: [{ type: "css", selector: "button:first-child" }]
-  }), { hovered: true, trusted: false });
-  assert.deepEqual(events.map(event => event[0]), ["pointerover", "pointerenter", "mouseover", "mouseenter", "mousemove"]);
+  assert.deepEqual(
+    execute("playwright.locator.hover", {
+      locator: [{ type: "css", selector: "button:first-child" }]
+    }),
+    { hovered: true, trusted: false }
+  );
+  assert.deepEqual(
+    events.map(event => event[0]),
+    ["pointerover", "pointerenter", "mouseover", "mouseenter", "mousemove"]
+  );
   assert.ok(events.every(event => !event[1]));
-  assert.throws(() => execute("playwright.locator.hover", {
-    locator: [{ type: "css", selector: "button" }]
-  }), /strict mode violation/);
+  assert.throws(
+    () =>
+      execute("playwright.locator.hover", {
+        locator: [{ type: "css", selector: "button" }]
+      }),
+    /strict mode violation/
+  );
 });
 
 test("inspects the Google Docs title and native editor point", () => {
@@ -49,9 +62,7 @@ test("inspects the Google Docs title and native editor point", () => {
     <input class="docs-title-input" value="Project note">
     <div class="kix-appview-editor"></div>
   `);
-  const editor = window.document.querySelector(
-    ".kix-appview-editor"
-  );
+  const editor = window.document.querySelector(".kix-appview-editor");
   editor.getBoundingClientRect = () => ({
     left: 100,
     top: 200,
@@ -79,12 +90,8 @@ test("inspects Google Sheets tabs, selection, and native grid point", () => {
     </div>
     <div class="waffle-grid-container"></div>
   `);
-  const grid = window.document.querySelector(
-    ".waffle-grid-container"
-  );
-  const nameBox = window.document.querySelector(
-    ".waffle-name-box"
-  );
+  const grid = window.document.querySelector(".waffle-grid-container");
+  const nameBox = window.document.querySelector(".waffle-name-box");
   nameBox.getBoundingClientRect = () => ({
     left: 10,
     top: 80,
@@ -130,10 +137,10 @@ test("uses the Sheets canvas when the generic grid wrapper has no size", () => {
     bottom: 620
   });
 
-  assert.deepEqual(
-    execute("googleSheets.editorState").editorPoint,
-    { x: 440, y: 370 }
-  );
+  assert.deepEqual(execute("googleSheets.editorState").editorPoint, {
+    x: 440,
+    y: 370
+  });
 });
 
 test("counts and clicks an element located by role and name", () => {
@@ -142,21 +149,19 @@ test("counts and clicks an element located by role and name", () => {
     <button>Cancel</button>
   `);
   let clicks = 0;
-  window.document.querySelector("button").addEventListener(
-    "click",
-    () => clicks++
-  );
-  const locator = [{
-    type: "role",
-    role: "button",
-    name: "Continue",
-    exact: true
-  }];
+  window.document
+    .querySelector("button")
+    .addEventListener("click", () => clicks++);
+  const locator = [
+    {
+      type: "role",
+      role: "button",
+      name: "Continue",
+      exact: true
+    }
+  ];
 
-  assert.equal(
-    execute("playwright.locator.count", { locator }),
-    1
-  );
+  assert.equal(execute("playwright.locator.count", { locator }), 1);
   execute("playwright.locator.click", {
     locator,
     options: {}
@@ -169,17 +174,16 @@ test("recognizes native heading elements by their implicit role", () => {
   const { execute } = createPage(`
     <h1>Redirect complete</h1>
   `);
-  const locator = [{
-    type: "role",
-    role: "heading",
-    name: "Redirect complete",
-    exact: true
-  }];
+  const locator = [
+    {
+      type: "role",
+      role: "heading",
+      name: "Redirect complete",
+      exact: true
+    }
+  ];
 
-  assert.equal(
-    execute("playwright.locator.count", { locator }),
-    1
-  );
+  assert.equal(execute("playwright.locator.count", { locator }), 1);
 });
 
 test("supports scoped CSS and text locators", () => {
@@ -215,15 +219,18 @@ test("rejects ambiguous locator actions", () => {
   `);
 
   assert.throws(
-    () => execute("playwright.locator.click", {
-      locator: [{
-        type: "role",
-        role: "button",
-        name: "Continue",
-        exact: true
-      }],
-      options: {}
-    }),
+    () =>
+      execute("playwright.locator.click", {
+        locator: [
+          {
+            type: "role",
+            role: "button",
+            name: "Continue",
+            exact: true
+          }
+        ],
+        options: {}
+      }),
     /strict mode violation.*2 elements/
   );
 });
@@ -235,19 +242,18 @@ test("fills an element located by its label", () => {
   `);
 
   execute("playwright.locator.fill", {
-    locator: [{
-      type: "label",
-      text: "Full name",
-      exact: true
-    }],
+    locator: [
+      {
+        type: "label",
+        text: "Full name",
+        exact: true
+      }
+    ],
     value: "Ada Lovelace",
     options: {}
   });
 
-  assert.equal(
-    window.document.querySelector("input").value,
-    "Ada Lovelace"
-  );
+  assert.equal(window.document.querySelector("input").value, "Ada Lovelace");
 });
 
 test("fills a framework-controlled input through its native value setter", () => {
@@ -312,12 +318,14 @@ test("fills a contenteditable rich editor by locator", () => {
 
   assert.deepEqual(
     execute("playwright.locator.fill", {
-      locator: [{
-        type: "role",
-        role: "textbox",
-        name: "Document body",
-        exact: true
-      }],
+      locator: [
+        {
+          type: "role",
+          role: "textbox",
+          name: "Document body",
+          exact: true
+        }
+      ],
       value: "new content"
     }),
     { filled: true }
@@ -361,10 +369,7 @@ test("clears a contenteditable rich editor when filled with empty text", () => {
     value: ""
   });
 
-  assert.equal(
-    window.document.querySelector("#editor").textContent,
-    ""
-  );
+  assert.equal(window.document.querySelector("#editor").textContent, "");
 });
 
 test("still rejects filling a non-editable element", () => {
@@ -373,10 +378,11 @@ test("still rejects filling a non-editable element", () => {
   `);
 
   assert.throws(
-    () => execute("playwright.locator.fill", {
-      locator: [{ type: "css", selector: "#static" }],
-      value: "nope"
-    }),
+    () =>
+      execute("playwright.locator.fill", {
+        locator: [{ type: "css", selector: "#static" }],
+        value: "nope"
+      }),
     /element_not_fillable/
   );
 });
@@ -384,28 +390,24 @@ test("still rejects filling a non-editable element", () => {
 test("reports locator state synchronously for JXA-side polling", () => {
   const { execute, window } = createPage("<main></main>");
   const params = {
-    locator: [{
-      type: "role",
-      role: "button",
-      name: "Continue",
-      exact: true
-    }],
+    locator: [
+      {
+        type: "role",
+        role: "button",
+        name: "Continue",
+        exact: true
+      }
+    ],
     state: "visible"
   };
 
-  assert.equal(
-    execute("playwright.locator.matchesState", params),
-    false
-  );
+  assert.equal(execute("playwright.locator.matchesState", params), false);
 
   const button = window.document.createElement("button");
   button.textContent = "Continue";
   window.document.querySelector("main").append(button);
 
-  assert.equal(
-    execute("playwright.locator.matchesState", params),
-    true
-  );
+  assert.equal(execute("playwright.locator.matchesState", params), true);
 });
 
 test("reports the document readiness state for navigation waits", () => {
@@ -416,10 +418,7 @@ test("reports the document readiness state for navigation waits", () => {
     value: "interactive"
   });
 
-  assert.equal(
-    execute("playwright.readyState"),
-    "interactive"
-  );
+  assert.equal(execute("playwright.readyState"), "interactive");
 });
 
 test("reports the loaded document URL with its readiness state", () => {
@@ -444,17 +443,11 @@ test("reports the loaded document URL with its readiness state", () => {
 test("reports when the current document has started unloading", () => {
   const { execute, window } = createPage("<main>Loading</main>");
 
-  assert.equal(
-    execute("playwright.pageState").navigationPending,
-    false
-  );
+  assert.equal(execute("playwright.pageState").navigationPending, false);
 
   window.dispatchEvent(new window.Event("beforeunload"));
 
-  assert.equal(
-    execute("playwright.pageState").navigationPending,
-    true
-  );
+  assert.equal(execute("playwright.pageState").navigationPending, true);
 });
 
 test("scrolls the page by explicit offsets", () => {
@@ -491,10 +484,12 @@ test("scrolls one locator into view without clicking it", () => {
 
   assert.deepEqual(
     execute("playwright.locator.scrollIntoView", {
-      locator: [{
-        type: "testId",
-        testId: "load-more"
-      }],
+      locator: [
+        {
+          type: "testId",
+          testId: "load-more"
+        }
+      ],
       options: {
         block: "end",
         inline: "nearest"
@@ -517,10 +512,12 @@ test("returns one attribute value for every locator match", () => {
 
   assert.deepEqual(
     execute("playwright.locator.allAttributes", {
-      locator: [{
-        type: "css",
-        selector: "a"
-      }],
+      locator: [
+        {
+          type: "css",
+          selector: "a"
+        }
+      ],
       name: "href"
     }),
     ["/one", null]
@@ -540,10 +537,12 @@ test("keeps descendant fields paired with each list item", () => {
 
   assert.deepEqual(
     execute("playwright.locator.allRecords", {
-      locator: [{
-        type: "testId",
-        testId: "UserCell"
-      }],
+      locator: [
+        {
+          type: "testId",
+          testId: "UserCell"
+        }
+      ],
       fields: {
         profileHrefs: {
           selector: "a[href]",
@@ -579,20 +578,22 @@ test("rejects keys whose browser-default behavior cannot be synthesized", () => 
     <button data-testid="item">Item</button>
   `);
   let keydowns = 0;
-  window.document.querySelector("button").addEventListener(
-    "keydown",
-    () => keydowns++
-  );
+  window.document
+    .querySelector("button")
+    .addEventListener("keydown", () => keydowns++);
 
   assert.throws(
-    () => execute("playwright.locator.press", {
-      locator: [{
-        type: "testId",
-        testId: "item"
-      }],
-      value: "PageDown",
-      options: {}
-    }),
+    () =>
+      execute("playwright.locator.press", {
+        locator: [
+          {
+            type: "testId",
+            testId: "item"
+          }
+        ],
+        value: "PageDown",
+        options: {}
+      }),
     /unsupported_press_default_action.*scrollBy/
   );
   assert.equal(keydowns, 0);
@@ -605,10 +606,12 @@ test("reports supported key events as synthetic", () => {
 
   assert.deepEqual(
     execute("playwright.locator.press", {
-      locator: [{
-        type: "testId",
-        testId: "search"
-      }],
+      locator: [
+        {
+          type: "testId",
+          testId: "search"
+        }
+      ],
       value: "Enter",
       options: {}
     }),
@@ -627,12 +630,14 @@ test("marks same-tab link clicks as navigation-capable", () => {
   link.addEventListener("click", event => event.preventDefault());
 
   const result = execute("playwright.locator.click", {
-    locator: [{
-      type: "role",
-      role: "link",
-      name: "Continue",
-      exact: true
-    }],
+    locator: [
+      {
+        type: "role",
+        role: "link",
+        name: "Continue",
+        exact: true
+      }
+    ],
     options: {}
   });
 
@@ -659,12 +664,14 @@ test("describes a form submission as a same-tab transition", () => {
 
   assert.deepEqual(
     execute("playwright.locator.click", {
-      locator: [{
-        type: "role",
-        role: "button",
-        name: "Search",
-        exact: true
-      }],
+      locator: [
+        {
+          type: "role",
+          role: "button",
+          name: "Search",
+          exact: true
+        }
+      ],
       options: {}
     }),
     {
@@ -687,12 +694,14 @@ test("describes a target-blank click as a new-tab transition", () => {
 
   assert.deepEqual(
     execute("playwright.locator.click", {
-      locator: [{
-        type: "role",
-        role: "link",
-        name: "Open details",
-        exact: true
-      }],
+      locator: [
+        {
+          type: "role",
+          role: "link",
+          name: "Open details",
+          exact: true
+        }
+      ],
       options: {}
     }),
     {
@@ -715,12 +724,14 @@ test("describes a download click without claiming completion", () => {
 
   assert.deepEqual(
     execute("playwright.locator.click", {
-      locator: [{
-        type: "role",
-        role: "link",
-        name: "Download report",
-        exact: true
-      }],
+      locator: [
+        {
+          type: "role",
+          role: "link",
+          name: "Download report",
+          exact: true
+        }
+      ],
       options: {}
     }),
     {
@@ -751,12 +762,14 @@ test("describes a programmatic download created by a button click", () => {
 
   assert.deepEqual(
     execute("playwright.locator.click", {
-      locator: [{
-        type: "role",
-        role: "button",
-        name: "Download image",
-        exact: true
-      }],
+      locator: [
+        {
+          type: "role",
+          role: "button",
+          name: "Download image",
+          exact: true
+        }
+      ],
       options: {}
     }),
     {
@@ -859,16 +872,14 @@ test("re-arms the overlay when a passthrough was left open", () => {
 test("reports no indicator to toggle when control is not shown", () => {
   const { execute } = createPage("<main>Dashboard</main>");
 
-  assert.deepEqual(
-    execute("control.passthrough", { enabled: true }),
-    { passthrough: true, visible: false }
-  );
+  assert.deepEqual(execute("control.passthrough", { enabled: true }), {
+    passthrough: true,
+    visible: false
+  });
 });
 
 test("dispatches coordinate gestures past the control overlay", () => {
-  const { execute, window } = createPage(
-    `<button id="save">Save</button>`
-  );
+  const { execute, window } = createPage(`<button id="save">Save</button>`);
   const button = window.document.querySelector("#save");
 
   execute("control.show", { leaseMs: 1000 });
@@ -937,18 +948,10 @@ test("leaves the controlled tab favicon unchanged", () => {
   execute("control.show", { leaseMs: 1000 });
 
   assert.equal(original.isConnected, true);
+  assert.equal(original.getAttribute("href"), "/favicon.svg?theme=dark&v=1");
+  assert.equal(window.document.querySelectorAll('link[rel~="icon"]').length, 1);
   assert.equal(
-    original.getAttribute("href"),
-    "/favicon.svg?theme=dark&v=1"
-  );
-  assert.equal(
-    window.document.querySelectorAll('link[rel~="icon"]').length,
-    1
-  );
-  assert.equal(
-    window.document.querySelector(
-      "[data-safari-browser-use-control-favicon]"
-    ),
+    window.document.querySelector("[data-safari-browser-use-control-favicon]"),
     null
   );
 
@@ -961,30 +964,22 @@ test("starts and stops the overlay and fake cursor together", () => {
   execute("control.show", { leaseMs: 1000 });
 
   assert.notEqual(
-    window.document.querySelector(
-      "[data-safari-browser-use-control]"
-    ),
+    window.document.querySelector("[data-safari-browser-use-control]"),
     null
   );
   assert.notEqual(
-    window.document.querySelector(
-      "[data-safari-browser-use-control-cursor]"
-    ),
+    window.document.querySelector("[data-safari-browser-use-control-cursor]"),
     null
   );
 
   execute("control.hide");
 
   assert.equal(
-    window.document.querySelector(
-      "[data-safari-browser-use-control]"
-    ),
+    window.document.querySelector("[data-safari-browser-use-control]"),
     null
   );
   assert.equal(
-    window.document.querySelector(
-      "[data-safari-browser-use-control-cursor]"
-    ),
+    window.document.querySelector("[data-safari-browser-use-control-cursor]"),
     null
   );
 });
@@ -1008,15 +1003,11 @@ test("hides the AI control indicator and its styles", () => {
   execute("control.hide");
 
   assert.equal(
-    window.document.querySelector(
-      "[data-safari-browser-use-control]"
-    ),
+    window.document.querySelector("[data-safari-browser-use-control]"),
     null
   );
   assert.equal(
-    window.document.getElementById(
-      "__safari_browser_use_control_style__"
-    ),
+    window.document.getElementById("__safari_browser_use_control_style__"),
     null
   );
 });
@@ -1028,15 +1019,11 @@ test("expires the AI control indicator after inactivity", async () => {
   await new Promise(resolve => setTimeout(resolve, 20));
 
   assert.equal(
-    window.document.querySelector(
-      "[data-safari-browser-use-control]"
-    ),
+    window.document.querySelector("[data-safari-browser-use-control]"),
     null
   );
   assert.equal(
-    window.document.querySelector(
-      "[data-safari-browser-use-control-cursor]"
-    ),
+    window.document.querySelector("[data-safari-browser-use-control-cursor]"),
     null
   );
 });
@@ -1100,9 +1087,10 @@ test("rejects capturing a non-canvas element", () => {
   const { execute } = createPage(`<div id="not-canvas"></div>`);
 
   assert.throws(
-    () => execute("playwright.locator.canvasSnapshot", {
-      locator: [{ type: "css", selector: "#not-canvas" }]
-    }),
+    () =>
+      execute("playwright.locator.canvasSnapshot", {
+        locator: [{ type: "css", selector: "#not-canvas" }]
+      }),
     /not_a_canvas/
   );
 });
@@ -1116,9 +1104,10 @@ test("maps a cross-origin tainted canvas to a clear error", () => {
   };
 
   assert.throws(
-    () => execute("playwright.locator.canvasSnapshot", {
-      locator: [{ type: "css", selector: "#tainted" }]
-    }),
+    () =>
+      execute("playwright.locator.canvasSnapshot", {
+        locator: [{ type: "css", selector: "#tainted" }]
+      }),
     /canvas_tainted_cross_origin/
   );
 });
@@ -1148,12 +1137,14 @@ test("dispatches a coordinate pointer event at a canvas position", () => {
 
   assert.equal(result.type, "pointerdown");
   assert.equal(result.target, "canvas");
-  assert.deepEqual(received, [{
-    type: "pointerdown",
-    x: 80,
-    y: 54,
-    buttons: 1
-  }]);
+  assert.deepEqual(received, [
+    {
+      type: "pointerdown",
+      x: 80,
+      y: 54,
+      buttons: 1
+    }
+  ]);
 });
 
 test("also emits the mouse-equivalent for pointer gestures", () => {
@@ -1179,19 +1170,18 @@ test("rejects a pointer event without finite coordinates", () => {
   const { execute } = createPage(`<main></main>`);
 
   assert.throws(
-    () => execute("playwright.mouseEvent", {
-      type: "pointermove",
-      x: "nope",
-      y: 10
-    }),
+    () =>
+      execute("playwright.mouseEvent", {
+        type: "pointermove",
+        x: "nope",
+        y: 10
+      }),
     /invalid_coordinates/
   );
 });
 
 test("assigns uploaded files to a file input via DataTransfer", () => {
-  const { execute, window } = createPage(
-    `<input id="upload" type="file">`
-  );
+  const { execute, window } = createPage(`<input id="upload" type="file">`);
   const input = window.document.querySelector("#upload");
   const changes = [];
   input.addEventListener("change", () => {
@@ -1200,19 +1190,23 @@ test("assigns uploaded files to a file input via DataTransfer", () => {
 
   const result = execute("playwright.locator.setInputFiles", {
     locator: [{ type: "css", selector: "#upload" }],
-    files: [{
-      name: "report.txt",
-      mimeType: "text/plain",
-      base64: "SEVMTE8="
-    }]
+    files: [
+      {
+        name: "report.txt",
+        mimeType: "text/plain",
+        base64: "SEVMTE8="
+      }
+    ]
   });
 
   assert.equal(result.via, "input");
-  assert.deepEqual(result.files, [{
-    name: "report.txt",
-    size: 5,
-    type: "text/plain"
-  }]);
+  assert.deepEqual(result.files, [
+    {
+      name: "report.txt",
+      size: 5,
+      type: "text/plain"
+    }
+  ]);
   assert.equal(input.files.length, 1);
   assert.equal(input.files[0].name, "report.txt");
   assert.deepEqual(changes, [["report.txt"]]);
@@ -1222,10 +1216,11 @@ test("rejects setInputFiles on a non-file input", () => {
   const { execute } = createPage(`<input id="text" type="text">`);
 
   assert.throws(
-    () => execute("playwright.locator.setInputFiles", {
-      locator: [{ type: "css", selector: "#text" }],
-      files: [{ name: "a.txt", base64: "QQ==" }]
-    }),
+    () =>
+      execute("playwright.locator.setInputFiles", {
+        locator: [{ type: "css", selector: "#text" }],
+        files: [{ name: "a.txt", base64: "QQ==" }]
+      }),
     /element_not_file_input/
   );
 });
@@ -1236,26 +1231,25 @@ test("uploads through a trigger that creates a file input", () => {
   );
   let uploaded = null;
 
-  window.document.querySelector("#upload").addEventListener(
-    "click",
-    () => {
-      const input = window.document.createElement("input");
-      input.type = "file";
-      input.addEventListener("change", () => {
-        uploaded = [...input.files].map(file => file.name);
-      });
-      window.document.body.append(input);
-      input.click();
-    }
-  );
+  window.document.querySelector("#upload").addEventListener("click", () => {
+    const input = window.document.createElement("input");
+    input.type = "file";
+    input.addEventListener("change", () => {
+      uploaded = [...input.files].map(file => file.name);
+    });
+    window.document.body.append(input);
+    input.click();
+  });
 
   const result = execute("playwright.locator.uploadFiles", {
     locator: [{ type: "css", selector: "#upload" }],
-    files: [{
-      name: "photo.png",
-      mimeType: "image/png",
-      base64: "SEVMTE8="
-    }]
+    files: [
+      {
+        name: "photo.png",
+        mimeType: "image/png",
+        base64: "SEVMTE8="
+      }
+    ]
   });
 
   assert.equal(result.status, "uploaded");
@@ -1273,26 +1267,25 @@ test("intercepts showPicker without opening the native chooser", () => {
   window.HTMLInputElement.prototype.showPicker = function () {
     pickerCalls += 1;
   };
-  window.document.querySelector("#upload").addEventListener(
-    "click",
-    () => {
-      const input = window.document.createElement("input");
-      input.type = "file";
-      input.addEventListener("change", () => {
-        uploaded = input.files[0]?.name ?? null;
-      });
-      window.document.body.append(input);
-      input.showPicker();
-    }
-  );
+  window.document.querySelector("#upload").addEventListener("click", () => {
+    const input = window.document.createElement("input");
+    input.type = "file";
+    input.addEventListener("change", () => {
+      uploaded = input.files[0]?.name ?? null;
+    });
+    window.document.body.append(input);
+    input.showPicker();
+  });
 
   const result = execute("playwright.locator.uploadFiles", {
     locator: [{ type: "css", selector: "#upload" }],
-    files: [{
-      name: "photo.png",
-      mimeType: "image/png",
-      base64: "SEVMTE8="
-    }]
+    files: [
+      {
+        name: "photo.png",
+        mimeType: "image/png",
+        base64: "SEVMTE8="
+      }
+    ]
   });
 
   assert.equal(result.status, "uploaded");
@@ -1307,28 +1300,27 @@ test("keeps an upload armed for an asynchronously created input", async () => {
   );
   let uploaded = null;
 
-  window.document.querySelector("#upload").addEventListener(
-    "click",
-    () => {
-      window.setTimeout(() => {
-        const input = window.document.createElement("input");
-        input.type = "file";
-        input.addEventListener("change", () => {
-          uploaded = input.files[0]?.name ?? null;
-        });
-        window.document.body.append(input);
-        input.click();
-      }, 0);
-    }
-  );
+  window.document.querySelector("#upload").addEventListener("click", () => {
+    window.setTimeout(() => {
+      const input = window.document.createElement("input");
+      input.type = "file";
+      input.addEventListener("change", () => {
+        uploaded = input.files[0]?.name ?? null;
+      });
+      window.document.body.append(input);
+      input.click();
+    }, 0);
+  });
 
   const armed = execute("playwright.locator.uploadFiles", {
     locator: [{ type: "css", selector: "#upload" }],
-    files: [{
-      name: "photo.png",
-      mimeType: "image/png",
-      base64: "SEVMTE8="
-    }]
+    files: [
+      {
+        name: "photo.png",
+        mimeType: "image/png",
+        base64: "SEVMTE8="
+      }
+    ]
   });
 
   assert.equal(armed.status, "pending");
@@ -1366,11 +1358,13 @@ test("keeps an upload session armed across a two-step menu", () => {
   });
 
   const armed = execute("playwright.fileUploadArm", {
-    files: [{
-      name: "photo.png",
-      mimeType: "image/png",
-      base64: "SEVMTE8="
-    }],
+    files: [
+      {
+        name: "photo.png",
+        mimeType: "image/png",
+        base64: "SEVMTE8="
+      }
+    ],
     options: { timeoutMs: 30000 }
   });
 
@@ -1406,11 +1400,13 @@ test("delivers dropped files to a drop zone handler", () => {
 
   const result = execute("playwright.locator.dropFiles", {
     locator: [{ type: "css", selector: "#zone" }],
-    files: [{
-      name: "photo.png",
-      mimeType: "image/png",
-      base64: "SEVMTE8="
-    }]
+    files: [
+      {
+        name: "photo.png",
+        mimeType: "image/png",
+        base64: "SEVMTE8="
+      }
+    ]
   });
 
   assert.equal(result.via, "drop");
@@ -1418,9 +1414,7 @@ test("delivers dropped files to a drop zone handler", () => {
 });
 
 test("glides the fake cursor to a clicked element", () => {
-  const { execute, window } = createPage(
-    `<button id="go">Continue</button>`
-  );
+  const { execute, window } = createPage(`<button id="go">Continue</button>`);
   const button = window.document.querySelector("#go");
   button.getBoundingClientRect = () => ({
     left: 200,
@@ -1552,26 +1546,20 @@ test("shows a path between coordinate drag endpoints", () => {
 });
 
 test("does not summon the cursor for read-only reads", () => {
-  const { execute, window } = createPage(
-    `<p id="copy">Hello</p>`
-  );
+  const { execute, window } = createPage(`<p id="copy">Hello</p>`);
 
   execute("playwright.locator.innerText", {
     locator: [{ type: "css", selector: "#copy" }]
   });
 
   assert.equal(
-    window.document.querySelector(
-      "[data-safari-browser-use-control-cursor]"
-    ),
+    window.document.querySelector("[data-safari-browser-use-control-cursor]"),
     null
   );
 });
 
 test("wraps a clicked element in a fading orange highlight", () => {
-  const { execute, window } = createPage(
-    `<button id="go">Continue</button>`
-  );
+  const { execute, window } = createPage(`<button id="go">Continue</button>`);
   const removalDelays = [];
   window.setTimeout = (_callback, delay) => {
     removalDelays.push(delay);
@@ -1652,9 +1640,7 @@ test("highlights inputs, checkboxes and selects on interaction", () => {
     });
 
     assert.notEqual(
-      window.document.querySelector(
-        "[data-safari-browser-use-highlight]"
-      ),
+      window.document.querySelector("[data-safari-browser-use-highlight]"),
       null,
       `expected highlight for ${testCase.method}`
     );
@@ -1678,9 +1664,7 @@ test("does not highlight read-only reads", () => {
   });
 
   assert.equal(
-    window.document.querySelector(
-      "[data-safari-browser-use-highlight]"
-    ),
+    window.document.querySelector("[data-safari-browser-use-highlight]"),
     null
   );
 });

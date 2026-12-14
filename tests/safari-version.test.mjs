@@ -38,13 +38,11 @@ test("still rejects untested future Safari versions", () => {
   assert.deepEqual(evaluateSafariVersion("28.0"), {
     supported: false,
     major: 28,
-    reason: "Safari 28 includes a native MCP server; use /usr/bin/safaridriver --mcp."
+    reason:
+      "Safari 28 includes a native MCP server; use /usr/bin/safaridriver --mcp."
   });
 });
 
 test("rejects malformed Safari versions", () => {
-  assert.throws(
-    () => parseSafariMajor("Safari"),
-    /Invalid Safari version/
-  );
+  assert.throws(() => parseSafariMajor("Safari"), /Invalid Safari version/);
 });

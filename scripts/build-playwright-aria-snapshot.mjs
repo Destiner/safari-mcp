@@ -4,17 +4,12 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 const playwrightVersion = "1.62.1";
-const repositoryRoot = resolve(
-  dirname(fileURLToPath(import.meta.url)),
-  ".."
-);
+const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 export async function buildPlaywrightAriaSnapshot() {
   const result = await build({
     absWorkingDir: repositoryRoot,
-    entryPoints: [
-      "third_party/playwright/safari-browser-use-entry.ts"
-    ],
+    entryPoints: ["third_party/playwright/safari-browser-use-entry.ts"],
     bundle: true,
     format: "iife",
     globalName: "SBUPlaywrightAriaSnapshot",

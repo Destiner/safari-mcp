@@ -8,11 +8,7 @@ function finiteNumber(value, error) {
   return number;
 }
 
-export function viewportPointToScreen(
-  point,
-  viewport,
-  windowBounds
-) {
+export function viewportPointToScreen(point, viewport, windowBounds) {
   const x = finiteNumber(point.x, "invalid_coordinates");
   const y = finiteNumber(point.y, "invalid_coordinates");
   const innerWidth = finiteNumber(
@@ -44,14 +40,8 @@ export function viewportPointToScreen(
     "native_click_invalid_viewport"
   );
 
-  if (
-    visualScale !== 1 ||
-    visualOffsetLeft !== 0 ||
-    visualOffsetTop !== 0
-  ) {
-    throw new Error(
-      "native_click_unsupported_viewport_transform"
-    );
+  if (visualScale !== 1 || visualOffsetLeft !== 0 || visualOffsetTop !== 0) {
+    throw new Error("native_click_unsupported_viewport_transform");
   }
 
   if (
@@ -95,12 +85,8 @@ export function viewportPointToScreen(
   }
 
   return {
-    x: Math.round(
-      boundsX + (outerWidth - innerWidth + x) * scaleX
-    ),
-    y: Math.round(
-      boundsY + (outerHeight - innerHeight + y) * scaleY
-    )
+    x: Math.round(boundsX + (outerWidth - innerWidth + x) * scaleX),
+    y: Math.round(boundsY + (outerHeight - innerHeight + y) * scaleY)
   };
 }
 

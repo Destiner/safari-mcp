@@ -9,11 +9,7 @@ const moduleUrl = new URL(
 async function loadTabIdentity() {
   const module = await import(moduleUrl).catch(() => null);
 
-  assert.notEqual(
-    module,
-    null,
-    "tab identity resolver must exist"
-  );
+  assert.notEqual(module, null, "tab identity resolver must exist");
 
   return module;
 }
@@ -67,10 +63,7 @@ test("skips Safari windows whose tab collection fails", async () => {
 });
 
 test("reacquires a tab after its Safari index changes", async () => {
-  const {
-    createTabIdentity,
-    resolveTabIdentity
-  } = await loadTabIdentity();
+  const { createTabIdentity, resolveTabIdentity } = await loadTabIdentity();
   const identity = createTabIdentity({
     id: "63176:8",
     title: "Home / X",
@@ -90,10 +83,7 @@ test("reacquires a tab after its Safari index changes", async () => {
 });
 
 test("never rebinds a stale handle to an unrelated tab", async () => {
-  const {
-    createTabIdentity,
-    resolveTabIdentity
-  } = await loadTabIdentity();
+  const { createTabIdentity, resolveTabIdentity } = await loadTabIdentity();
   const identity = createTabIdentity({
     id: "63176:8",
     title: "Home / X",
@@ -101,20 +91,20 @@ test("never rebinds a stale handle to an unrelated tab", async () => {
   });
 
   assert.throws(
-    () => resolveTabIdentity(identity, [{
-      id: "63176:8",
-      title: "GitHub",
-      url: "https://github.com/"
-    }]),
+    () =>
+      resolveTabIdentity(identity, [
+        {
+          id: "63176:8",
+          title: "GitHub",
+          url: "https://github.com/"
+        }
+      ]),
     /stale_tab_handle/
   );
 });
 
 test("does not recover a stale handle by origin alone", async () => {
-  const {
-    createTabIdentity,
-    resolveTabIdentity
-  } = await loadTabIdentity();
+  const { createTabIdentity, resolveTabIdentity } = await loadTabIdentity();
   const identity = createTabIdentity({
     id: "63176:8",
     title: "Home / X",
@@ -122,22 +112,20 @@ test("does not recover a stale handle by origin alone", async () => {
   });
 
   assert.throws(
-    () => resolveTabIdentity(identity, [
-      {
-        id: "63176:7",
-        title: "Following / X",
-        url: "https://x.com/example/following"
-      }
-    ]),
+    () =>
+      resolveTabIdentity(identity, [
+        {
+          id: "63176:7",
+          title: "Following / X",
+          url: "https://x.com/example/following"
+        }
+      ]),
     /stale_tab_handle/
   );
 });
 
 test("rejects ambiguous exact URL recovery", async () => {
-  const {
-    createTabIdentity,
-    resolveTabIdentity
-  } = await loadTabIdentity();
+  const { createTabIdentity, resolveTabIdentity } = await loadTabIdentity();
   const identity = createTabIdentity({
     id: "63176:8",
     title: "Home / X",
@@ -145,27 +133,25 @@ test("rejects ambiguous exact URL recovery", async () => {
   });
 
   assert.throws(
-    () => resolveTabIdentity(identity, [
-      {
-        id: "63176:6",
-        title: "Home / X",
-        url: "https://x.com/home"
-      },
-      {
-        id: "63176:7",
-        title: "Home / X",
-        url: "https://x.com/home"
-      }
-    ]),
+    () =>
+      resolveTabIdentity(identity, [
+        {
+          id: "63176:6",
+          title: "Home / X",
+          url: "https://x.com/home"
+        },
+        {
+          id: "63176:7",
+          title: "Home / X",
+          url: "https://x.com/home"
+        }
+      ]),
     /stale_tab_handle.*ambiguous/
   );
 });
 
 test("waits on the bound tab when duplicate URLs are open", async () => {
-  const {
-    createTabIdentity,
-    resolveTabForUrlWait
-  } = await loadTabIdentity();
+  const { createTabIdentity, resolveTabForUrlWait } = await loadTabIdentity();
   const identity = createTabIdentity({
     id: "63176:8",
     title: "Product",
@@ -186,21 +172,13 @@ test("waits on the bound tab when duplicate URLs are open", async () => {
 
   assert.equal(typeof resolveTabForUrlWait, "function");
   assert.deepEqual(
-    resolveTabForUrlWait(
-      identity,
-      duplicateTabs,
-      "shop.example.com",
-      false
-    ),
+    resolveTabForUrlWait(identity, duplicateTabs, "shop.example.com", false),
     duplicateTabs[1]
   );
 });
 
 test("ignores other matching URLs while the bound tab remains open", async () => {
-  const {
-    createTabIdentity,
-    resolveTabForUrlWait
-  } = await loadTabIdentity();
+  const { createTabIdentity, resolveTabForUrlWait } = await loadTabIdentity();
   const identity = createTabIdentity({
     id: "63176:8",
     title: "1688 Home",
@@ -208,32 +186,34 @@ test("ignores other matching URLs while the bound tab remains open", async () =>
   });
 
   assert.equal(
-    resolveTabForUrlWait(identity, [
-      {
-        id: "63176:7",
-        title: "Search Results",
-        url: "https://s.1688.com/selloffer/offer_search.htm"
-      },
-      {
-        id: "63176:8",
-        title: "1688 Home",
-        url: "https://www.1688.com/"
-      },
-      {
-        id: "63176:9",
-        title: "Search Results",
-        url: "https://s.1688.com/selloffer/offer_search.htm"
-      }
-    ], "s.1688.com", false),
+    resolveTabForUrlWait(
+      identity,
+      [
+        {
+          id: "63176:7",
+          title: "Search Results",
+          url: "https://s.1688.com/selloffer/offer_search.htm"
+        },
+        {
+          id: "63176:8",
+          title: "1688 Home",
+          url: "https://www.1688.com/"
+        },
+        {
+          id: "63176:9",
+          title: "Search Results",
+          url: "https://s.1688.com/selloffer/offer_search.htm"
+        }
+      ],
+      "s.1688.com",
+      false
+    ),
     null
   );
 });
 
 test("retargets an identity before an explicit navigation", async () => {
-  const {
-    createTabIdentity,
-    retargetTabIdentity
-  } = await loadTabIdentity();
+  const { createTabIdentity, retargetTabIdentity } = await loadTabIdentity();
   const identity = createTabIdentity({
     id: "63176:8",
     title: "Home / X",
@@ -248,10 +228,7 @@ test("retargets an identity before an explicit navigation", async () => {
 });
 
 test("synchronizes an identity with Safari after navigation", async () => {
-  const {
-    completeTabNavigation,
-    createTabIdentity
-  } = await loadTabIdentity();
+  const { completeTabNavigation, createTabIdentity } = await loadTabIdentity();
   const identity = createTabIdentity({
     id: "63176:8",
     title: "Untitled",
@@ -275,11 +252,8 @@ test("synchronizes an identity with Safari after navigation", async () => {
 });
 
 test("synchronizes navigation after the tab index changes", async () => {
-  const {
-    completeTabNavigation,
-    createTabIdentity,
-    retargetTabIdentity
-  } = await loadTabIdentity();
+  const { completeTabNavigation, createTabIdentity, retargetTabIdentity } =
+    await loadTabIdentity();
   const identity = createTabIdentity({
     id: "63176:8",
     title: "Untitled",
@@ -302,11 +276,8 @@ test("synchronizes navigation after the tab index changes", async () => {
 });
 
 test("rejects an index change to an unexpected navigation target", async () => {
-  const {
-    completeTabNavigation,
-    createTabIdentity,
-    retargetTabIdentity
-  } = await loadTabIdentity();
+  const { completeTabNavigation, createTabIdentity, retargetTabIdentity } =
+    await loadTabIdentity();
   const identity = createTabIdentity({
     id: "63176:8",
     title: "Untitled",
@@ -316,11 +287,12 @@ test("rejects an index change to an unexpected navigation target", async () => {
   retargetTabIdentity(identity, "https://example.com/dashboard");
 
   assert.throws(
-    () => completeTabNavigation(identity, {
-      id: "63176:7",
-      title: "Unrelated",
-      url: "https://example.com/unrelated"
-    }),
+    () =>
+      completeTabNavigation(identity, {
+        id: "63176:7",
+        title: "Unrelated",
+        url: "https://example.com/unrelated"
+      }),
     /stale_tab_handle/
   );
 });
@@ -362,27 +334,33 @@ test("finds a newly opened tab even when later tab indexes shift", async () => {
 
 test("does not mistake a same-tab navigation for an opened tab", async () => {
   const { findOpenedTabs } = await loadTabIdentity();
-  const before = [{
-    id: "63176:8",
-    title: "Search",
-    url: "https://example.com/search"
-  }];
-  const after = [{
-    id: "63176:8",
-    title: "Results",
-    url: "https://example.com/results"
-  }];
+  const before = [
+    {
+      id: "63176:8",
+      title: "Search",
+      url: "https://example.com/search"
+    }
+  ];
+  const after = [
+    {
+      id: "63176:8",
+      title: "Results",
+      url: "https://example.com/results"
+    }
+  ];
 
   assert.deepEqual(findOpenedTabs(before, after), []);
 });
 
 test("rechecks once for a delayed JavaScript popup", async () => {
   const { findOpenedTabsAfterDelay } = await loadTabIdentity();
-  const before = [{
-    id: "63176:8",
-    title: "Search",
-    url: "https://example.com/search"
-  }];
+  const before = [
+    {
+      id: "63176:8",
+      title: "Search",
+      url: "https://example.com/search"
+    }
+  ];
   const after = [
     before[0],
     {

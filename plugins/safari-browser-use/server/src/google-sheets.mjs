@@ -33,13 +33,9 @@ function googleSheetsTarget(value) {
 }
 
 function tsvCell(value) {
-  const text = value === undefined || value === null
-    ? ""
-    : String(value);
+  const text = value === undefined || value === null ? "" : String(value);
 
-  return /[\t\n\r"]/.test(text)
-    ? `"${text.replace(/"/g, "\"\"")}"`
-    : text;
+  return /[\t\n\r"]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
 export function matrixToTsv(data) {
@@ -69,10 +65,10 @@ function parseTsvRows(tsv) {
     const character = source[index];
 
     if (quoted) {
-      if (character === "\"" && source[index + 1] === "\"") {
-        value += "\"";
+      if (character === '"' && source[index + 1] === '"') {
+        value += '"';
         index++;
-      } else if (character === "\"") {
+      } else if (character === '"') {
         quoted = false;
       } else {
         value += character;
@@ -80,7 +76,7 @@ function parseTsvRows(tsv) {
       continue;
     }
 
-    if (character === "\"" && value === "") {
+    if (character === '"' && value === "") {
       quoted = true;
     } else if (character === "\t") {
       row.push(value);
@@ -101,8 +97,7 @@ function parseTsvRows(tsv) {
 }
 
 export function verifyGoogleSheetsWrite(expectedTsv, selection) {
-  const normalize = value =>
-    String(value ?? "").replace(/\r\n?/g, "\n");
+  const normalize = value => String(value ?? "").replace(/\r\n?/g, "\n");
   const expected = normalize(expectedTsv);
   const actual = normalize(selection?.tsv);
 
@@ -113,10 +108,7 @@ export function verifyGoogleSheetsWrite(expectedTsv, selection) {
   const rows = parseTsvRows(expected);
 
   return {
-    columns: rows.reduce(
-      (maximum, row) => Math.max(maximum, row.length),
-      0
-    ),
+    columns: rows.reduce((maximum, row) => Math.max(maximum, row.length), 0),
     rows: rows.length,
     verified: true,
     writtenRange: String(selection?.range || "")
@@ -156,10 +148,7 @@ function typedCellValue(value) {
 
 export function tsvToSheetData(tsv, sheet) {
   const rows = parseTsvRows(tsv);
-  const cols = rows.reduce(
-    (maximum, row) => Math.max(maximum, row.length),
-    0
-  );
+  const cols = rows.reduce((maximum, row) => Math.max(maximum, row.length), 0);
   const cells = [];
 
   rows.forEach((row, rowIndex) => {
@@ -193,8 +182,9 @@ export function tsvToSheetData(tsv, sheet) {
 
 export function parseGoogleSheetsBootstrap(html) {
   const match =
-    /var\s+bootstrapData\s*=\s*(\{[\s\S]*?\});\s*function\s+loadWaffle\b/
-      .exec(String(html));
+    /var\s+bootstrapData\s*=\s*(\{[\s\S]*?\});\s*function\s+loadWaffle\b/.exec(
+      String(html)
+    );
 
   if (!match) {
     throw new Error("google_sheets_bootstrap_not_found");
@@ -206,16 +196,11 @@ export function parseGoogleSheetsBootstrap(html) {
 
   function visit(value) {
     if (Array.isArray(value)) {
-      if (
-        value[0] === 21350203 &&
-        typeof value[1] === "string"
-      ) {
+      if (value[0] === 21350203 && typeof value[1] === "string") {
         try {
           const model = JSON.parse(value[1]);
           const gid = String(model[2]);
-          const properties = Array.isArray(model[3])
-            ? model[3]
-            : [];
+          const properties = Array.isArray(model[3]) ? model[3] : [];
           let name = "";
 
           for (const property of properties) {
@@ -242,10 +227,7 @@ export function parseGoogleSheetsBootstrap(html) {
             }
           }
 
-          if (
-            name &&
-            !Object.prototype.hasOwnProperty.call(seen, gid)
-          ) {
+          if (name && !Object.prototype.hasOwnProperty.call(seen, gid)) {
             seen[gid] = true;
             sheets.push({
               name,
@@ -283,8 +265,9 @@ export function parseGoogleSheetsBootstrap(html) {
 export function parseGoogleSheetsUrl(url) {
   const source = String(url);
   const match =
-    /^https:\/\/docs\.google\.com\/spreadsheets(?:\/u\/(\d+))?\/d\/([A-Za-z0-9_-]+)(?:[/?#]|$)/i
-      .exec(source);
+    /^https:\/\/docs\.google\.com\/spreadsheets(?:\/u\/(\d+))?\/d\/([A-Za-z0-9_-]+)(?:[/?#]|$)/i.exec(
+      source
+    );
 
   if (!match) {
     throw new Error("invalid_google_sheets_url");
@@ -304,11 +287,7 @@ export function parseGoogleSheetsUrl(url) {
   return result;
 }
 
-export function createGoogleSheets({
-  readSpreadsheet,
-  readSheet,
-  openEditor
-}) {
+export function createGoogleSheets({ readSpreadsheet, readSheet, openEditor }) {
   let session = null;
 
   function connected() {
@@ -332,8 +311,7 @@ export function createGoogleSheets({
       spreadsheetId: "create",
       uid
     });
-    const url =
-      `https://docs.google.com/spreadsheets/u/${target.uid}/create`;
+    const url = `https://docs.google.com/spreadsheets/u/${target.uid}/create`;
 
     connect(url);
 
@@ -375,9 +353,7 @@ export function createGoogleSheets({
       const parsed = googleSheetsTarget(target);
       const info = readSpreadsheet(parsed);
 
-      return info.sheets.map(sheet =>
-        readSheet(parsed, String(sheet.gid))
-      );
+      return info.sheets.map(sheet => readSheet(parsed, String(sheet.gid)));
     },
     connect,
     create,
@@ -391,10 +367,7 @@ export function createGoogleSheets({
       active.close();
     },
     writeMatrix(range, data) {
-      return connected().writeTsv(
-        String(range),
-        matrixToTsv(data)
-      );
+      return connected().writeTsv(String(range), matrixToTsv(data));
     },
     writeTsv(range, tsv) {
       return connected().writeTsv(String(range), String(tsv));
